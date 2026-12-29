@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="A 13-DoF glove and a direct-drive robot hand built on one skeleton. The glove steers the hand joint for joint. What the hand's fingertips press against is pushed back onto yours.">
+<meta name="description" content="FIGlove: a 13-DoF force-feedback teleoperation glove and kinematically isomorphic robot hand. Direct joint-to-joint teleoperation with fingertip force feedback enables gentle, contact-rich manipulation.">
 <link rel="canonical" href="https://figlove-hand.github.io/">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#ffffff">
 <meta property="og:type" content="website">
 <meta property="og:title" content="FIGlove">
-<meta property="og:description" content="A 13-DoF glove and a direct-drive robot hand built on one skeleton. The glove steers the hand joint for joint. What the hand's fingertips press against is pushed back onto yours.">
+<meta property="og:description" content="FIGlove: a 13-DoF force-feedback teleoperation glove and kinematically isomorphic robot hand. Direct joint-to-joint teleoperation with fingertip force feedback enables gentle, contact-rich manipulation.">
 <meta property="og:url" content="https://figlove-hand.github.io/">
 <meta property="og:image" content="https://figlove-hand.github.io/assets/og.png">
 <meta property="og:image:width" content="1200">
@@ -17,162 +17,165 @@
 <meta name="twitter:card" content="summary_large_image">
 <style>html{color-scheme:light}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 <title>FIGlove</title>
-<meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..800&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600;700&display=swap">
 <style>
 [hidden]{display:none!important}
-/* Layout: product-page bands (white / mist), 1120px column; every 3D view sits on a studio-grey "stage" tile, a notch darker than the white parts */
+/* Layout: alternating light/mist research-page bands, 1120px column; 3D viewers sit on a neutral studio stage */
 :root{
   color-scheme:light;
-  --paper:#ffffff; --mist:#f5f5f7; --ink:#0f1114; --ink-2:#3f4550; --muted:#6b7280; --line:#d9dce2; --card:#ffffff;
-  --stage-1:#d5d9e0; --stage-2:#c1c6cf; --stage-3:#a9afbb; --stage-ink:#3c424d;
+  --paper:#ffffff; --mist:#f7f8fa; --ink:#111318; --ink-2:#3c424e; --muted:#646c7a; --line:#e2e5ec; --card:#ffffff;
+  --stage-1:#d9dde4; --stage-2:#c4c9d2; --stage-3:#adb3bf; --stage-ink:#3c424d;
   --glove:#ff6a2b; --hand:#0fa37a; --loop:#2f6bff; --axis:#1f5cff;
   --glove-ink:#b8400c; --hand-ink:#0a7858; --loop-ink:#2b55d6;
-  --off:#4a5160;   /* "feedback off" series: a neutral slate, always dashed and labelled (validated against glove orange and hand green) */
-  --display:"Archivo","Helvetica Neue","Segoe UI",Roboto,Arial,sans-serif;
-  --text:"Archivo","Helvetica Neue","Segoe UI",Roboto,Arial,sans-serif;
+  --off:#4a5160;
+  --display:"Archivo","Inter","Helvetica Neue","Segoe UI",Roboto,Arial,sans-serif;
+  --text:"Inter","Helvetica Neue","Segoe UI",Roboto,Arial,sans-serif;
   --mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
-  --nav-h:52px; --r:20px;
-  --night:#0f1114; --night-ink:#f5f5f7; --night-2:#a3a9b6; --hand-hi:#2fd4a3;
+  --nav-h:54px; --r:16px;
+  --shadow-sm:0 1px 2px rgba(17,19,24,.04),0 4px 12px rgba(17,19,24,.035);
+  --shadow-md:0 2px 6px rgba(17,19,24,.05),0 14px 36px rgba(17,19,24,.07);
+  --night:#0f1217; --night-ink:#f5f7fa; --night-2:#9ca3b2; --hand-hi:#2fd4a3;
 }
 
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--text);font-size:17px;line-height:1.55;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--text);font-size:18px;line-height:1.62;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--paper)}
 a{color:inherit}
 h1,h2,h3,p,ul,ol,dl,dd,figure{margin:0}
 ul,ol{padding:0;list-style:none}
 button,input{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--loop);outline-offset:3px;border-radius:6px}
-.wrap{max-width:1120px;margin-inline:auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1320px;margin-inline:auto;padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px))}
 .mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
 
 /* nav */
-.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:color-mix(in srgb,var(--paper) 84%,transparent);backdrop-filter:saturate(160%) blur(14px);-webkit-backdrop-filter:saturate(160%) blur(14px);border-bottom:1px solid var(--line);color:var(--ink)}
+.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:color-mix(in srgb,var(--paper) 86%,transparent);backdrop-filter:saturate(160%) blur(14px);-webkit-backdrop-filter:saturate(160%) blur(14px);border-bottom:1px solid var(--line);color:var(--ink)}
 .nav .wrap{display:flex;align-items:center;gap:20px;min-height:var(--nav-h)}
-.brand{font-family:var(--display);font-stretch:116%;font-weight:700;letter-spacing:-.01em;text-decoration:none;font-size:16px;white-space:nowrap}
-.brand i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--glove);margin-right:9px;box-shadow:14px 0 0 var(--hand);margin-inline-end:24px}
-.nav nav{margin-left:auto;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.brand{font-family:var(--display);font-stretch:100%;font-weight:700;letter-spacing:-.015em;text-decoration:none;font-size:16.5px;white-space:nowrap}
+.brand i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--glove);margin-right:8px;box-shadow:12px 0 0 var(--hand);margin-inline-end:22px}
+.nav nav{margin-left:auto;display:flex;gap:3px;overflow-x:auto;scrollbar-width:none}
 .nav nav::-webkit-scrollbar{display:none}
-.nav nav a{font-size:13.5px;color:var(--muted);text-decoration:none;padding:8px 10px;border-radius:8px;white-space:nowrap}
-.nav nav a:hover{color:var(--ink);background:var(--mist)}
+.nav nav a{font-size:13.5px;font-weight:500;color:var(--muted);text-decoration:none;padding:6px 11px;border-radius:999px;white-space:nowrap;transition:color .15s,background .15s}
+.nav nav a:hover,.nav nav a.active{color:var(--ink);background:var(--mist)}
 
 /* bands */
-.band{padding-block:clamp(64px,9vw,120px)}
-
-.band.mist{background:var(--mist)}
-.eyebrow{font-family:var(--mono);font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
-
-.title{font-family:var(--display);font-stretch:112%;font-weight:650;font-size:clamp(32px,4.6vw,56px);line-height:1.06;letter-spacing:-.022em;text-wrap:balance;margin-top:14px}
-.sub{font-size:clamp(17px,1.5vw,20px);color:var(--ink-2);max-width:62ch;margin-top:18px;text-wrap:pretty}
-
-.head{margin-bottom:clamp(32px,4.5vw,56px)}
+.band{padding-block:clamp(56px,7.5vw,96px)}
+.band.mist{background:var(--mist);border-block:1px solid color-mix(in srgb,var(--line) 75%,transparent)}
+.eyebrow{font-family:var(--mono);font-size:12.5px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.title{font-family:var(--display);font-stretch:100%;font-weight:700;font-size:clamp(34px,4.2vw,52px);line-height:1.12;letter-spacing:-.024em;text-wrap:balance;margin-top:10px}
+.sub{font-size:clamp(18px,1.55vw,21px);line-height:1.62;color:var(--ink-2);max-width:82ch;margin-top:14px;text-wrap:pretty}
+.head{margin-bottom:clamp(28px,4vw,46px)}
 .g-ink{color:var(--glove-ink)} .h-ink{color:var(--hand-ink)}
 
-
 /* hero */
-.hero{background:var(--paper);color:var(--ink);padding-block:clamp(36px,6vw,72px) clamp(40px,6vw,64px)}
-.hero-top{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:end}
-.hero h1{font-family:var(--display);font-stretch:122%;font-weight:750;font-size:clamp(46px,9.2vw,124px);line-height:.9;letter-spacing:-.035em}
+.hero{background:radial-gradient(85% 50% at 50% 0%,#f3f5f9 0%,var(--paper) 68%);color:var(--ink);padding-block:clamp(44px,6vw,72px) clamp(44px,6vw,68px)}
+.hero-top{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center;gap:18px;max-width:1180px;margin-inline:auto}
+.hero h1{font-family:var(--display);font-stretch:100%;font-weight:750;font-size:clamp(52px,7.2vw,92px);line-height:1;letter-spacing:-.034em;color:var(--ink)}
 .hero h1 span{display:inline}
-.hero h1 .l2{color:transparent;-webkit-text-stroke:1.5px var(--ink);}
-.ptitle{font-family:var(--display);font-weight:650;font-size:clamp(20px,2.1vw,27px);line-height:1.18;letter-spacing:-.01em;color:var(--ink);max-width:30ch;text-wrap:balance;margin:6px 0 18px}
-.lede{font-size:clamp(17px,1.6vw,21px);color:var(--ink-2);max-width:44ch;text-wrap:pretty}
+.hero h1 .l2{color:var(--ink-2);font-weight:500}
+.hero-top > div{display:flex;flex-direction:column;align-items:center;width:100%}
+.ptitle{font-family:var(--display);font-weight:650;font-size:clamp(22px,2.4vw,30px);line-height:1.22;letter-spacing:-.015em;color:var(--ink);max-width:44ch;text-wrap:balance;margin:4px auto 12px}
+.lede{font-size:clamp(19px,1.75vw,23px);line-height:1.56;color:var(--ink-2);max-width:1080px;text-wrap:pretty}
 .lede b{color:var(--ink);font-weight:600}
-.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
-.chip{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;padding:8px 13px;border-radius:999px;border:1px solid var(--line);color:var(--ink-2);background:var(--mist)}
-.chip small{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
-.authors{margin-top:clamp(28px,4vw,44px)}
-.authors ul{display:flex;flex-wrap:wrap;gap:6px 22px;margin:0;padding:0;list-style:none;font-size:clamp(16px,1.35vw,18px);line-height:1.5;color:var(--ink)}
+.links{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:22px}
+.chip{display:inline-flex;align-items:center;gap:8px;font-size:14.5px;font-weight:500;padding:9px 17px;border-radius:999px;border:1px solid var(--line);color:var(--ink);background:var(--card);box-shadow:var(--shadow-sm)}
+.chip svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;opacity:.72;flex:none}
+.chip small{font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--mist);padding:2px 7px;border-radius:999px}
+.authors{margin-top:clamp(26px,3.5vw,38px);max-width:1240px;margin-inline:auto;text-align:center}
+.authors ul{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 22px;margin:0;padding:0;list-style:none;font-size:clamp(17px,1.38vw,19.5px);line-height:1.5;color:var(--ink)}
 .authors li{white-space:nowrap}
-.authors a{color:inherit;text-decoration:underline;text-decoration-color:var(--line);text-decoration-thickness:1.5px;text-underline-offset:4px}
+.authors a{color:inherit;text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--ink) 20%,transparent);text-decoration-thickness:1.5px;text-underline-offset:4px;transition:color .15s,text-decoration-color .15s}
 .authors a:hover,.authors a:focus-visible{color:var(--glove-ink);text-decoration-color:currentColor}
 .authors sup{font-size:.68em;line-height:0;margin-left:2px;color:var(--muted)}
-.authors p{display:flex;flex-wrap:wrap;gap:4px 20px;margin:12px 0 0;font-size:15px;color:var(--muted)}
+.authors p{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 24px;margin:14px 0 0;font-size:16px;color:var(--muted)}
 .authors p sup{margin:0 2px 0 0}
-.affil{--k:1.75;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:22px clamp(28px,5vw,64px);margin-top:clamp(28px,4vw,44px);padding-block:clamp(20px,2.6vw,30px);border-block:1px solid var(--line)}
+.affil{--k:1.72;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:24px clamp(40px,6vw,84px);margin-top:clamp(26px,3.2vw,38px);padding-block:clamp(20px,2.4vw,28px);border-block:1px solid var(--line)}
 .affil img{display:block;height:calc(var(--h,24px)*var(--k));width:auto;max-width:100%}
 .byline{margin-top:14px;font-size:13.5px;color:var(--muted)}
 
-.stage{position:relative;border-radius:var(--r);overflow:hidden;background:radial-gradient(120% 95% at 50% 6%,var(--stage-1) 0%,var(--stage-2) 52%,var(--stage-3) 100%);border:1px solid var(--line)}
+.stage{position:relative;border-radius:var(--r);overflow:hidden;background:radial-gradient(120% 95% at 50% 6%,var(--stage-1) 0%,var(--stage-2) 52%,var(--stage-3) 100%);border:1px solid var(--line);box-shadow:var(--shadow-sm)}
+.hero .stage{margin-top:clamp(28px,4vw,42px);--ar:21/9;box-shadow:var(--shadow-md)}
 .stage canvas{display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab}
 .stage canvas:active{cursor:grabbing}
 .stage .ratio{aspect-ratio:var(--ar,16/9);max-width:100%;position:relative}
-.stage .ratio::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(closest-side,rgba(18,22,30,.26),rgba(18,22,30,0)) 50% 93%/34% 9% no-repeat}
-.stage.pair .ratio::before{background:radial-gradient(closest-side,rgba(18,22,30,.24),rgba(18,22,30,0)) 26% 93%/34% 9% no-repeat,radial-gradient(closest-side,rgba(18,22,30,.30),rgba(18,22,30,0)) 74% 93%/34% 9% no-repeat}
+.stage .ratio::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(closest-side,rgba(18,22,30,.24),rgba(18,22,30,0)) 50% 93%/34% 9% no-repeat}
+.stage.pair .ratio::before{background:radial-gradient(closest-side,rgba(18,22,30,.22),rgba(18,22,30,0)) 26% 93%/34% 9% no-repeat,radial-gradient(closest-side,rgba(18,22,30,.28),rgba(18,22,30,0)) 74% 93%/34% 9% no-repeat}
 .stage .ratio canvas{position:relative}
-.tag{position:absolute;font-family:var(--mono);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--stage-ink);display:flex;align-items:center;gap:8px;pointer-events:none}
-.tag::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.tag{position:absolute;font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--stage-ink);display:flex;align-items:center;gap:7px;pointer-events:none;background:color-mix(in srgb,var(--paper) 72%,transparent);backdrop-filter:blur(6px);padding:4px 10px;border-radius:999px}
+.tag::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
 .tag.g{color:var(--glove-ink)} .tag.h{color:var(--ink)}
-.tag span{color:var(--stage-ink)}
-.hint{position:absolute;right:14px;bottom:12px;font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--stage-ink);pointer-events:none}
+.tag span{color:var(--stage-ink);font-weight:400}
+.hint{position:absolute;right:14px;bottom:12px;font-family:var(--mono);font-size:11px;letter-spacing:.05em;color:var(--stage-ink);pointer-events:none}
 .loading{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--mono);font-size:12.5px;letter-spacing:.08em;color:var(--stage-ink);text-align:center;padding:20px;pointer-events:none}
-.hero .stage{margin-top:clamp(28px,4vw,44px);--ar:21/9}
 .stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin-top:22px;border-top:1px solid var(--line)}
 .stats div{padding:16px 16px 0 0}
 .stats dt{font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
-.stats dd{font-family:var(--display);font-stretch:112%;font-weight:650;font-size:clamp(22px,2.6vw,34px);letter-spacing:-.02em;margin-top:4px;font-variant-numeric:tabular-nums}
+.stats dd{font-family:var(--display);font-stretch:100%;font-weight:650;font-size:clamp(22px,2.6vw,34px);letter-spacing:-.02em;margin-top:4px;font-variant-numeric:tabular-nums}
 .stats dd small{font-size:.5em;font-weight:500;color:var(--muted);letter-spacing:0;margin-left:4px}
 
 /* overview */
-.claims{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,3vw,44px)}
-.claims li{border-top:2px solid var(--ink);padding-top:18px}
-.claims h3{font-family:var(--display);font-stretch:108%;font-weight:650;font-size:22px;line-height:1.15;letter-spacing:-.01em}
-.claims p{color:var(--ink-2);margin-top:10px;font-size:16px}
+.claims{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2.4vw,28px)}
+.claims li{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--ink);border-radius:var(--r);padding:clamp(18px,2.2vw,24px);box-shadow:var(--shadow-sm)}
+.claims h3{font-family:var(--display);font-stretch:100%;font-weight:650;font-size:21.5px;line-height:1.22;letter-spacing:-.015em}
+.claims p{color:var(--ink-2);margin-top:10px;font-size:16.5px;line-height:1.6}
 
 /* two-column feature */
-.split{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(20px,3.4vw,48px);align-items:start}
+.split{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(20px,3.4vw,44px);align-items:start}
 .split > *{min-width:0}
 .split .stage{--ar:4/3}
 
 /* joint map */
-.fingers{display:grid;gap:16px}
-.finger h3{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:500;margin-bottom:8px}
+.fingers{display:grid;gap:14px}
+.finger h3{font-family:var(--mono);font-size:11.5px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:7px}
 .jrow{display:flex;flex-wrap:wrap;gap:6px}
-.jbtn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 11px;font-size:14px;cursor:pointer;display:flex;gap:8px;align-items:baseline;transition:border-color .15s,background .15s}
+.jbtn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:7px 11px;font-size:13.5px;font-weight:500;cursor:pointer;display:flex;gap:7px;align-items:baseline;transition:border-color .15s,background .15s,color .15s,box-shadow .15s}
 .jbtn b{font-family:var(--mono);font-size:11px;font-weight:500;color:var(--muted)}
-.jbtn:hover{border-color:var(--ink-2)}
+.jbtn:hover{border-color:var(--ink-2);box-shadow:var(--shadow-sm)}
 .jbtn[aria-pressed="true"]{border-color:var(--ink);background:var(--ink);color:var(--paper)}
-.jbtn[aria-pressed="true"] b{color:var(--paper);opacity:.7}
-.readout{margin-top:18px;border-top:1px solid var(--line);padding-top:14px;font-size:15px;color:var(--ink-2);min-height:5.2em}
+.jbtn[aria-pressed="true"] b{color:var(--paper);opacity:.72}
+.readout{margin-top:18px;border-top:1px solid var(--line);padding-top:14px;font-size:14.5px;line-height:1.6;color:var(--ink-2);min-height:4.8em}
 .readout strong{color:var(--ink);font-weight:600}
 
 /* mechanism viewer */
-.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
-.tab{border:1px solid var(--line);background:transparent;border-radius:999px;padding:8px 15px;font-size:14.5px;cursor:pointer}
-.tab[aria-selected="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
-.viewer-ctl{display:flex;flex-wrap:wrap;align-items:center;gap:14px 18px;padding:12px 16px;background:color-mix(in srgb,var(--card) 82%,transparent);color:var(--ink);border-top:1px solid var(--line)}
+.tabs{display:inline-flex;flex-wrap:wrap;gap:4px;margin-bottom:16px;padding:4px;border-radius:999px;background:color-mix(in srgb,var(--line) 48%,transparent);max-width:100%}
+.tab{border:0;background:transparent;border-radius:999px;padding:7px 15px;font-size:14px;font-weight:500;color:var(--ink-2);cursor:pointer;transition:background .15s,color .15s,box-shadow .15s}
+.tab:hover{color:var(--ink)}
+.tab[aria-selected="true"]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(17,19,24,.12)}
+.viewer-ctl{display:flex;flex-wrap:wrap;align-items:center;gap:14px 18px;padding:12px 16px;background:color-mix(in srgb,var(--card) 88%,transparent);color:var(--ink);border-top:1px solid var(--line)}
 .viewer-ctl label{font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:10px;flex:1 1 220px;min-width:0}
 .viewer-ctl input[type=range]{flex:1;min-width:0;accent-color:var(--glove)}
-.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:7px 14px;font-size:13.5px;cursor:pointer;white-space:nowrap}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 14px;font-size:13.5px;font-weight:500;cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s,color .15s}
+.btn:hover{border-color:var(--ink-2)}
 .btn[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
-.mech-text h3{font-family:var(--display);font-stretch:108%;font-weight:650;font-size:26px;line-height:1.12;letter-spacing:-.015em}
-.mech-text p{color:var(--ink-2);margin-top:12px}
+.mech-text h3{font-family:var(--display);font-stretch:100%;font-weight:650;font-size:26px;line-height:1.18;letter-spacing:-.018em}
+.mech-text p{color:var(--ink-2);margin-top:12px;font-size:17px}
 .dofs{margin-top:18px;display:grid;gap:8px}
-.dofs li{display:flex;align-items:center;gap:10px;font-size:15px}
+.dofs li{display:flex;align-items:center;gap:10px;font-size:16px}
 .dofs i{width:22px;height:4px;border-radius:2px;flex:none}
 .dofs i.v{background:repeating-linear-gradient(90deg,currentColor 0 5px,transparent 5px 8px)!important}
 .facts{margin-top:18px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 20px;border-top:1px solid var(--line);padding-top:16px}
-.facts dt{font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
-.facts dd{font-family:var(--display);font-weight:650;font-size:22px;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.facts dt{font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.facts dd{font-family:var(--display);font-weight:650;font-size:23px;font-variant-numeric:tabular-nums;letter-spacing:-.01em;margin-top:2px}
 
 /* spec table */
-.tablebox{overflow-x:auto;margin-top:clamp(36px,5vw,64px)}
-table{border-collapse:collapse;width:100%;min-width:620px;font-size:15.5px}
+.tablebox{overflow-x:auto;margin-top:clamp(32px,4.5vw,52px);background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:6px 22px 10px;box-shadow:var(--shadow-sm)}
+.avg-table .tablebox{margin-top:10px;background:transparent;border:0;border-radius:0;padding:0;box-shadow:none}
+table{border-collapse:collapse;width:100%;min-width:620px;font-size:16px}
 th,td{text-align:left;padding:12px 14px 12px 0;border-bottom:1px solid var(--line);vertical-align:top}
-thead th{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:500;color:var(--muted);border-bottom:2px solid var(--ink)}
+tbody tr:last-child th,tbody tr:last-child td{border-bottom:0}
+thead th{font-family:var(--mono);font-size:11.5px;letter-spacing:.11em;text-transform:uppercase;font-weight:500;color:var(--muted);border-bottom:2px solid var(--ink);padding-top:14px}
 tbody th{font-weight:500;color:var(--muted);width:24%}
 td{font-variant-numeric:tabular-nums}
 
 /* control */
-.diagram{overflow-x:auto;border-radius:var(--r);background:var(--card);border:1px solid var(--line)}
+.diagram{overflow-x:auto;border-radius:var(--r);background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow-sm)}
 .diagram svg{display:block;min-width:900px;width:100%;height:auto}
 .d-box{fill:var(--card);stroke:var(--line);stroke-width:1.5}
 .d-pc{fill:none;stroke:var(--muted);stroke-width:1.2;stroke-dasharray:5 6}
-.d-t{font-family:var(--display);font-weight:650;font-size:17px;fill:var(--ink)}
-.d-s{font-family:var(--text);font-size:13.5px;fill:var(--ink-2)}
-.d-m{font-family:var(--mono);font-size:12px;fill:var(--muted);letter-spacing:.04em}
+.d-t{font-family:var(--display);font-weight:650;font-size:16.5px;fill:var(--ink)}
+.d-s{font-family:var(--text);font-size:13px;fill:var(--ink-2)}
+.d-m{font-family:var(--mono);font-size:11.5px;fill:var(--muted);letter-spacing:.04em}
 .flow{fill:none;stroke-width:2.2;stroke-dasharray:7 9;animation:flow 1.1s linear infinite}
 .flow.g{stroke:var(--glove)} .flow.h{stroke:var(--hand)} .flow.k{stroke:var(--ink-2)} .flow.w{stroke:var(--loop)}
 .cap.g{fill:var(--glove)} .cap.h{fill:var(--hand)} .cap.k{fill:var(--ink-2)} .cap.w{fill:var(--loop)}
@@ -183,21 +186,21 @@ td{font-variant-numeric:tabular-nums}
 
 /* replay */
 .replay .stage{--ar:21/9}
-.traces{display:block;width:100%;height:210px;margin-top:14px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.traces{display:block;width:100%;height:210px;margin-top:14px;border-radius:14px;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow-sm)}
 .transport{display:flex;align-items:center;gap:14px;margin-top:12px}
 .transport input{flex:1;min-width:0;accent-color:var(--ink)}
 .transport output{font-family:var(--mono);font-size:13px;color:var(--muted);min-width:8ch;text-align:right}
-.legend{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:14px;font-size:14px;color:var(--ink-2)}
-.clipnote{margin:0 0 14px;color:var(--ink-2);font-size:15.5px;min-height:1.6em}
-.proc{margin-top:10px;font-size:13.5px;color:var(--muted);max-width:86ch}
+.legend{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:14px;font-size:14.5px;color:var(--ink-2)}
+.clipnote{margin:0 0 14px;color:var(--ink-2);font-size:16.5px;min-height:1.6em}
+.proc{margin-top:10px;font-size:15px;line-height:1.6;color:var(--muted);max-width:96ch}
 .legend i{display:inline-block;width:18px;height:3px;border-radius:2px;vertical-align:middle;margin-right:8px}
 
-/* one full policy run, sped up, above the placeholders */
-.run{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:center;margin:0 0 clamp(28px,4vw,44px)}
+/* rollout video + current strip */
+.run{display:grid;grid-template-columns:minmax(0,1.72fr) minmax(0,1fr);gap:clamp(22px,3.2vw,44px);align-items:center;margin:0 0 clamp(28px,4vw,44px)}
 .run > *{min-width:0}
-.run-cap h3{font-family:var(--display);font-stretch:108%;font-weight:650;font-size:clamp(24px,2.6vw,32px);line-height:1.1;letter-spacing:-.015em;text-wrap:balance}
-.run-cap p{color:var(--ink-2);margin-top:10px;font-size:16px}
-.run-cap p.small{font-size:13.5px;color:var(--muted);margin-top:14px}
+.run-cap h3{font-family:var(--display);font-stretch:100%;font-weight:650;font-size:clamp(23px,2.3vw,30px);line-height:1.16;letter-spacing:-.018em;text-wrap:balance}
+.run-cap p{color:var(--ink-2);margin-top:10px;font-size:17px}
+.run-cap p.small{font-size:14.5px;color:var(--muted);margin-top:14px}
 .run-tabs{margin:0 0 14px}
 .run-main{min-width:0}
 .runline{flex:1;min-width:0;height:64px;cursor:pointer;touch-action:none}
@@ -219,14 +222,14 @@ td{font-variant-numeric:tabular-nums}
 footer{background:var(--mist);color:var(--muted);font-size:13.5px;padding-block:28px;border-top:1px solid var(--line)}
 footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
 
-/* demonstrations: averaged pinch currents + one synced clip per group */
+/* demonstrations: averaged pinch currents + synced clip per group */
 .dstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2.4vw,28px);margin-bottom:clamp(28px,4vw,44px)}
 .dstats div{border-top:2px solid var(--ink);padding-top:14px;min-width:0}
 .dstats dt{font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
-.dstats dd{font-family:var(--display);font-stretch:112%;font-weight:650;font-size:clamp(32px,3.8vw,48px);line-height:1.08;letter-spacing:-.02em;margin-top:6px;font-variant-numeric:tabular-nums}
+.dstats dd{font-family:var(--display);font-stretch:100%;font-weight:650;font-size:clamp(32px,3.8vw,48px);line-height:1.08;letter-spacing:-.02em;margin-top:6px;font-variant-numeric:tabular-nums}
 .dstats dd small{font-size:.4em;font-weight:500;color:var(--muted);letter-spacing:0;margin:0 4px}
 .dstats p{font-size:14.5px;color:var(--ink-2);margin-top:8px}
-.avg{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:clamp(16px,2.4vw,28px);position:relative;min-width:0}
+.avg{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:clamp(18px,2.4vw,28px);position:relative;min-width:0;box-shadow:var(--shadow-sm)}
 .avg .legend{margin-top:0}
 .avg-plot{position:relative;margin-top:12px;min-height:380px}
 .avg-plot svg{display:block;width:100%;height:auto;overflow:visible;touch-action:pan-y}
@@ -240,26 +243,27 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
 .tip .r b{font-family:var(--mono);font-weight:500;color:var(--ink)}
 .tip i{width:14px;height:3px;border-radius:2px;display:inline-block}
 .tip i.d{background:repeating-linear-gradient(90deg,var(--off) 0 4px,transparent 4px 7px)!important}
-.avg-table summary{cursor:pointer;font-size:14px;color:var(--ink-2);margin-top:14px;width:max-content}
-.avg-table .tablebox{margin-top:10px}
-.demo-head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 20px;margin-top:clamp(44px,6vw,72px);margin-bottom:16px}
-.demo-head h3{font-family:var(--display);font-stretch:108%;font-weight:650;font-size:clamp(24px,2.6vw,32px);line-height:1.1;letter-spacing:-.015em}
-.demo-head p{color:var(--ink-2);font-size:15.5px;margin-top:6px;max-width:60ch}
+.avg-table summary{cursor:pointer;font-size:13.5px;font-weight:500;color:var(--ink-2);margin-top:14px;width:max-content}
+.demo-head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 20px;margin-top:clamp(36px,5vw,56px);margin-bottom:18px}
+.demo-head.task-sep{margin-top:clamp(52px,7vw,80px);padding-top:clamp(36px,5vw,52px);border-top:1px solid var(--line)}
+.demo-head h3{font-family:var(--display);font-stretch:100%;font-weight:650;font-size:clamp(24px,2.6vw,34px);line-height:1.16;letter-spacing:-.018em}
+.demo-head p{color:var(--ink-2);font-size:17px;margin-top:8px;max-width:84ch}
 .demo-head .tabs{margin:0}
-.doer{display:inline-block;font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink);padding:4px 9px;border-radius:6px;margin:0 0 10px!important;max-width:none!important}
-.doer.human{background:color-mix(in srgb,var(--glove) 16%,transparent)}
-.doer.robot{background:color-mix(in srgb,var(--loop) 14%,transparent)}
-.doer.sim{background:color-mix(in srgb,#7c5cff 15%,transparent)}
+.doer{display:inline-flex;align-items:center;gap:7px;font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.09em;text-transform:uppercase;color:var(--ink);padding:4px 11px;border-radius:999px;margin:0 0 10px!important;max-width:none!important}
+.doer::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.doer.human{background:color-mix(in srgb,var(--glove) 13%,transparent);color:var(--glove-ink);border:1px solid color-mix(in srgb,var(--glove) 24%,transparent)}
+.doer.robot{background:color-mix(in srgb,var(--loop) 11%,transparent);color:var(--loop-ink);border:1px solid color-mix(in srgb,var(--loop) 24%,transparent)}
+.doer.sim{background:color-mix(in srgb,#6d4aff 11%,transparent);color:#5032c8;border:1px solid color-mix(in srgb,#6d4aff 24%,transparent)}
 .demo-head.task-first{margin-top:0}
 .demo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(16px,2.4vw,28px);align-items:stretch}
 .demo > *{min-width:0}
-.demo-vid{position:relative;border-radius:var(--r);overflow:hidden;background:var(--ink);aspect-ratio:4/3;max-width:100%}
+.demo-vid{position:relative;border-radius:var(--r);overflow:hidden;background:var(--ink);aspect-ratio:4/3;max-width:100%;box-shadow:var(--shadow-sm)}
 .demo-vid video{display:block;width:100%;height:100%;object-fit:cover}
-.vtag{position:absolute;font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;background:color-mix(in srgb,var(--paper) 88%,transparent);color:var(--ink);padding:4px 8px;border-radius:6px;pointer-events:none}
+.vtag{position:absolute;font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;background:color-mix(in srgb,var(--paper) 88%,transparent);backdrop-filter:blur(6px);color:var(--ink);padding:4px 9px;border-radius:6px;pointer-events:none}
 .demo-side{display:flex;flex-direction:column;min-width:0}
 .demo-side .traces{height:320px;margin-top:0}
 .demo-side .clipnote{margin:12px 0 0;min-height:3.2em}
-/* policy rollouts: one dot per run / per demonstration, grip current on one axis */
+/* policy rollouts: per-episode grip current distribution */
 .pol-plot{position:relative;margin-top:12px;min-height:220px}
 .pol-plot svg{display:block;width:100%;height:auto;overflow:visible;touch-action:pan-y}
 .legend i.dot{width:10px;height:10px;border-radius:50%;background:var(--hand)}
@@ -270,26 +274,25 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
 .pol-curve{min-height:280px}
 .tip .r i.o{width:9px;height:9px;border-radius:50%}
 
-
-/* v29: dark results band, comparison tiles, control states / questions */
-.band.night{background:var(--night);color:var(--night-ink)}
+/* headline results band, KPI cards, controller state cards */
+.band.night{background:radial-gradient(85% 110% at 50% 0%,#1a1f28 0%,var(--night) 100%);color:var(--night-ink)}
 .night .eyebrow,.night .sub{color:var(--night-2)}
-.big3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,3.2vw,48px)}
-.big{border-top:2px solid var(--night-ink);padding-top:16px;min-width:0;display:flex;flex-direction:column}
-.big .what{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--night-2)}
-.big .num{font-family:var(--display);font-stretch:116%;font-weight:700;font-size:clamp(56px,6.6vw,88px);line-height:1;letter-spacing:-.035em;margin-top:14px;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--hand-hi)}
-.big .num small,.kpi .num small{font-size:.5em;font-weight:600;letter-spacing:-.01em}
-.big .num .vs,.kpi .num .vs{font-size:.4em;font-weight:500;letter-spacing:-.01em;margin-left:.4em}
+.big3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2.4vw,28px)}
+.big{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.10);border-top:2px solid var(--hand-hi);border-radius:var(--r);padding:clamp(20px,2.4vw,28px);min-width:0;display:flex;flex-direction:column}
+.big .what{font-family:var(--mono);font-size:11.5px;font-weight:500;letter-spacing:.11em;text-transform:uppercase;color:var(--night-2)}
+.big .num{font-family:var(--display);font-stretch:100%;font-weight:700;font-size:clamp(46px,5.4vw,68px);line-height:1.02;letter-spacing:-.032em;margin-top:14px;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--hand-hi)}
+.big .num small,.kpi .num small{font-size:.52em;font-weight:600;letter-spacing:-.01em}
+.big .num .vs,.kpi .num .vs{font-size:.4em;font-weight:500;letter-spacing:-.01em;margin-left:.38em}
 .big .num .vs{color:var(--night-2)}
-.big .say{color:var(--night-ink);opacity:.88;font-size:15.5px;margin-top:14px}
-.big .more{margin-top:auto;padding-top:18px;font-size:14px;color:var(--night-2);text-decoration:none;width:max-content;max-width:100%}
+.big .say{color:var(--night-ink);opacity:.88;font-size:15.5px;line-height:1.6;margin-top:14px}
+.big .more{margin-top:auto;padding-top:18px;font-size:14.5px;font-weight:500;color:var(--hand-hi);text-decoration:none;width:max-content;max-width:100%}
 .big .more::after{content:" ↓"}
-.big .more:hover{color:var(--night-ink)}
+.big .more:hover{text-decoration:underline;text-underline-offset:4px}
 .cmp{display:grid;gap:8px;margin-top:16px}
-.cmp > div{display:grid;grid-template-columns:minmax(0,var(--nw,7.4em)) minmax(0,1fr) minmax(3.6em,auto);align-items:center;gap:10px;font-size:13.5px}
+.cmp > div{display:grid;grid-template-columns:minmax(0,var(--nw,7.8em)) minmax(0,1fr) minmax(3.8em,auto);align-items:center;gap:10px;font-size:14px}
 .cmp .n{color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cmp .track{height:14px;border-radius:4px;background:color-mix(in srgb,var(--ink) 7%,transparent);position:relative}
-.cmp .track i{position:absolute;inset:0 auto 0 0;width:var(--v,0%);min-width:2px;border-radius:4px;background:var(--hand)}
+.cmp .track{height:12px;border-radius:999px;background:color-mix(in srgb,var(--ink) 7%,transparent);position:relative;overflow:hidden}
+.cmp .track i{position:absolute;inset:0 auto 0 0;width:var(--v,0%);border-radius:999px;background:var(--hand)}
 .cmp .off .track i{background:var(--off)}
 .cmp .ref .track i{opacity:.45}
 .cmp b{font-family:var(--mono);font-weight:500;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
@@ -297,61 +300,62 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
 .night .cmp .n,.night .cmp b{color:var(--night-ink)}
 .night .cmp .on .track i{background:var(--hand-hi)}
 .night .cmp .off .track i{background:var(--night-2)}
-.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2vw,24px);margin-bottom:clamp(24px,3.4vw,40px)}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2vw,22px);margin-bottom:clamp(24px,3.4vw,36px)}
 .kpis.two{grid-template-columns:repeat(2,minmax(0,1fr))}
 .kpis.one{grid-template-columns:minmax(0,1fr)}
-.kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:clamp(18px,2.2vw,26px);min-width:0;display:flex;flex-direction:column}
-.kpi .what{font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
-.kpi .num{font-family:var(--display);font-stretch:114%;font-weight:700;font-size:clamp(46px,5.4vw,72px);line-height:1;letter-spacing:-.03em;margin-top:10px;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--hand-ink)}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:clamp(18px,2.2vw,24px);min-width:0;display:flex;flex-direction:column;box-shadow:var(--shadow-sm)}
+.kpi .what{font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.kpi .num{font-family:var(--display);font-stretch:100%;font-weight:700;font-size:clamp(42px,4.8vw,60px);line-height:1.04;letter-spacing:-.028em;margin-top:10px;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--hand-ink)}
 .kpi .num .vs{color:var(--muted)}
-.kpi .say{font-size:14.5px;color:var(--ink-2);margin-top:14px}
+.kpi .say{font-size:15.5px;line-height:1.6;color:var(--ink-2);margin-top:14px}
 .kpi.wide{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1.1fr);align-items:center;gap:clamp(18px,3vw,44px)}
 .kpi.wide .say,.kpi.wide .cmp{margin-top:0}
 .fig{margin:0}
 .fig .proc{margin-top:12px}
-.fig-title{font-family:var(--display);font-stretch:108%;font-weight:650;font-size:clamp(18px,1.9vw,22px);letter-spacing:-.01em;margin:0 0 12px}
-.states{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2vw,24px)}
-.state{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:clamp(18px,2.2vw,26px);min-width:0}
+.fig-title{font-family:var(--display);font-stretch:100%;font-weight:650;font-size:clamp(18px,1.8vw,22px);letter-spacing:-.014em;margin:0 0 12px}
+.states{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2vw,22px)}
+.state{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:clamp(20px,2.4vw,28px);min-width:0;box-shadow:var(--shadow-sm)}
 .state svg{display:block;width:96px;height:48px;color:var(--ink)}
-.state .k{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:14px}
-.state h3{font-family:var(--display);font-stretch:108%;font-weight:650;font-size:24px;line-height:1.15;letter-spacing:-.01em;margin-top:4px}
-.state .when{color:var(--ink-2);font-size:15px;margin-top:8px;min-height:3.1em}
+.state .k{font-family:var(--mono);font-size:12px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-top:14px}
+.state h3{font-family:var(--display);font-stretch:100%;font-weight:650;font-size:23px;line-height:1.2;letter-spacing:-.015em;margin-top:4px}
+.state .when{color:var(--ink-2);font-size:16px;margin-top:8px;min-height:3em}
 .state dl{margin-top:14px;display:grid;gap:12px;border-top:1px solid var(--line);padding-top:14px}
-.state dt{font-family:var(--mono);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase}
+.state dt{font-family:var(--mono);font-size:11.5px;font-weight:500;letter-spacing:.12em;text-transform:uppercase}
 .state dt.g{color:var(--glove-ink)} .state dt.h{color:var(--hand-ink)}
-.state dd{font-size:15px;color:var(--ink-2);margin-top:2px}
-/* v39: real footage, paper panels, one recorded pinch, videos next to the numbers they belong to */
-.film{margin-bottom:clamp(36px,5vw,64px)}
-.film-vid{aspect-ratio:2/1}
-.vbtn{position:absolute;right:12px;bottom:12px;width:38px;height:38px;border:0;border-radius:50%;background:color-mix(in srgb,var(--paper) 88%,transparent);color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0}
+.state dd{font-size:16px;line-height:1.6;color:var(--ink-2);margin-top:2px}
+
+/* overview media, anatomical panels, recorded pinch, side-by-side comparison videos */
+.film{margin-bottom:clamp(32px,4.5vw,52px)}
+.film-vid{aspect-ratio:2/1;box-shadow:var(--shadow-md)}
+.vbtn{position:absolute;right:12px;bottom:12px;width:38px;height:38px;border:0;border-radius:50%;background:color-mix(in srgb,var(--paper) 88%,transparent);backdrop-filter:blur(6px);color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0;box-shadow:0 2px 8px rgba(0,0,0,.15)}
 .vbtn svg{width:14px;height:14px;fill:currentColor}
-.panels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2vw,24px);margin:clamp(32px,4.5vw,56px) 0}
+.panels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2vw,22px);margin:clamp(32px,4.5vw,52px) 0}
 .panels figure{min-width:0}
-.pimg{aspect-ratio:3/2;display:grid;place-items:center;border:1px solid var(--line);border-radius:var(--r);background:#fff;padding:14px;overflow:hidden}
+.pimg{aspect-ratio:3/2;display:grid;place-items:center;border:1px solid var(--line);border-radius:var(--r);background:#fff;padding:14px;overflow:hidden;box-shadow:var(--shadow-sm)}
 .pimg img{width:100%;height:100%;object-fit:contain;min-height:0;min-width:0}
-.panels figcaption{margin-top:12px;font-size:15.5px;color:var(--ink-2)}
-.panels b{display:block;font-family:var(--display);font-stretch:108%;font-weight:650;font-size:18px;color:var(--ink);margin-bottom:2px}
-.pinch{--cg:#db2777;--ch:#7c3aed}              /* the current curves: other colours than the distance curves above them */
+.panels figcaption{margin-top:12px;font-size:16px;line-height:1.58;color:var(--ink-2)}
+.panels b{display:block;font-family:var(--display);font-stretch:100%;font-weight:650;font-size:18px;color:var(--ink);margin-bottom:3px}
+.pinch{--cg:#db2777;--ch:#7c3aed}
 .pinch .legend b{color:var(--ink);font-weight:650}
-.pinch .lg{font-family:var(--text);font-size:14px;fill:var(--ink-2)} .pinch .lg.t{fill:var(--ink);font-weight:650}
+.pinch .lg{font-family:var(--text);font-size:13.5px;fill:var(--ink-2)} .pinch .lg.t{fill:var(--ink);font-weight:650}
 .pinch-plot{margin-top:12px}
 .pinch-plot svg{display:block;width:100%;height:auto;overflow:visible}
-.pinch .ph{font-family:var(--text);font-size:13.5px;fill:var(--muted)}
+.pinch .ph{font-family:var(--text);font-size:13px;fill:var(--muted)}
 .pinch .ph.now{fill:var(--ink);font-weight:650}
 .legend i.wall{background:repeating-linear-gradient(90deg,var(--loop) 0 5px,transparent 5px 8px)}
 .pinch-foot{display:flex;align-items:center;gap:16px;margin-top:10px}
-.pinch-foot p{font-size:16.5px;color:var(--ink);min-height:3.1em;display:flex;align-items:center;min-width:0}
-.why{margin-top:clamp(14px,2vw,24px);margin-bottom:0}
+.pinch-foot p{font-size:15.5px;color:var(--ink);min-height:3em;display:flex;align-items:center;min-width:0}
+.why{margin-top:clamp(14px,2vw,22px);margin-bottom:0}
 .why .avg{display:flex;flex-direction:column}
-.why .avg .proc{margin:0;font-size:15px;color:var(--ink-2)}
+.why .avg .proc{margin:0;font-size:14.5px;color:var(--ink-2)}
 .why .avg svg,.why .avg img{display:block;width:100%;height:auto;margin:auto 0;padding-block:18px 6px}
-.why .avg svg + .proc{font-size:13.5px;color:var(--muted)}
-.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,1.6vw,20px);margin-bottom:clamp(24px,3.4vw,40px)}
+.why .avg svg + .proc{font-size:13px;color:var(--muted)}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,1.6vw,20px);margin-bottom:clamp(24px,3.4vw,36px)}
 .trio.two{grid-template-columns:repeat(2,minmax(0,1fr))}
 .trio figure{min-width:0}
 .trio.two .demo-vid{aspect-ratio:16/9}
-.trio figcaption{display:grid;gap:1px;margin-top:10px;font-size:14.5px}
-.trio figcaption b{font-weight:650;font-size:16px}
+.trio figcaption{display:grid;gap:2px;margin-top:10px;font-size:15.5px}
+.trio figcaption b{font-weight:650;font-size:17px}
 .trio figcaption span{color:var(--muted)}
 .trio strong{font-weight:600}
 .trio strong.ok{color:var(--hand-ink)} .trio strong.no{color:var(--glove-ink)}
@@ -360,41 +364,34 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
 .player .run{margin-bottom:0}
 .demo-vid.phone{aspect-ratio:836/540}
 .demo-vid.twin{aspect-ratio:4/3}
-.stat .what{font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-top:0}
-.stat .num{font-family:var(--display);font-stretch:114%;font-weight:700;font-size:clamp(52px,6.2vw,84px);line-height:1;letter-spacing:-.03em;margin-top:10px;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--hand-ink)}
+.stat .what{font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-top:0}
+.stat .num{font-family:var(--display);font-stretch:100%;font-weight:700;font-size:clamp(46px,5.4vw,72px);line-height:1.02;letter-spacing:-.03em;margin-top:10px;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--hand-ink)}
 .stat .num small{font-size:.5em;font-weight:600;letter-spacing:-.01em}
 .run-extra + h3{margin-top:24px}
-.seq{counter-reset:q;display:grid;gap:12px}
-.seq li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:12px;font-size:16px;color:var(--ink-2)}
-.seq li::before{counter-increment:q;content:counter(q);font-family:var(--mono);font-size:12.5px;color:var(--ink);border:1px solid var(--ink-2);border-radius:50%;width:26px;height:26px;display:grid;place-items:center}
+.seq{counter-reset:q;display:grid;gap:14px}
+.seq li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;font-size:17px;color:var(--ink-2)}
+.seq li::before{counter-increment:q;content:counter(q);font-family:var(--mono);font-size:12.5px;font-weight:500;color:var(--ink);border:1px solid var(--line);background:var(--card);border-radius:50%;width:28px;height:28px;display:grid;place-items:center}
 @media (max-width:900px){ .panels{grid-template-columns:minmax(0,1fr)} }
 @media (max-width:700px){ .trio,.trio.two{grid-template-columns:minmax(0,1fr)} .pinch-foot{align-items:flex-start} }
-/* the 3D could not start: a still of the hero, a line of text in the other views */
+/* fallback when WebGL is unavailable */
 .nogl #heroStage .ratio{background:url("assets/hero.jpg") center/cover no-repeat}
 .nogl #heroStage canvas,.nogl #heroStage .loading,.nogl .stage .hint{display:none}
-.nogl .stage:not(#heroStage) .ratio::after{content:"This interactive 3D view could not start in this browser.";position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;font-family:var(--mono);font-size:12.5px;letter-spacing:.04em;color:var(--stage-ink)}
+.nogl .stage:not(#heroStage) .ratio::after{content:"Interactive 3D view unavailable in this browser.";position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;font-family:var(--mono);font-size:12.5px;letter-spacing:.04em;color:var(--stage-ink)}
 @media (max-width:900px){
   .big3,.kpis,.kpis.two,.states,.kpi.wide{grid-template-columns:minmax(0,1fr)}
   .state .when{min-height:0}
   .nogl #heroStage .ratio{background-image:url("assets/hero_43.jpg")}
-}
-
-@media (max-width:900px){
   .dstats,.demo{grid-template-columns:minmax(0,1fr)}
   .demo-side .traces{height:280px}
-}
-
-@media (max-width:900px){
-  .hero-top,.split{grid-template-columns:minmax(0,1fr)}
-  .claims{grid-template-columns:minmax(0,1fr)}
+  .split,.claims{grid-template-columns:minmax(0,1fr)}
   .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
   .hero .stage,.replay .stage{--ar:4/3}
 }
 @media (max-width:520px){
-  .affil{--k:1.3;gap:18px 24px}
-  body{font-size:16px}
+  .affil{--k:1.25;gap:18px 24px}
+  body{font-size:15.5px}
   .facts{grid-template-columns:minmax(0,1fr)}
-  .nav nav a{padding:8px 7px}
+  .nav nav a{padding:6px 8px}
 }
 @media (prefers-reduced-motion:reduce){ .flow{animation:none} html{scroll-behavior:auto} }
 </style>
@@ -409,7 +406,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
       <a href="#results">Results</a>
       <a href="#skeleton">Hardware</a>
       <a href="#mechanism">Mechanism</a>
-      <a href="#control">How it works</a>
+      <a href="#control">Control</a>
       <a href="#replay">Replay</a>
       <a href="#demos">Teleoperation</a>
       <a href="#policy">Policies</a>
@@ -423,16 +420,16 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
     <div class="hero-top">
       <h1><span>FI</span><span class="l2">Glove</span></h1>
       <div>
-        <p class="lede"><b>A 13-joint force-feedback glove and a robot hand with the same joints.</b> Move your fingers and the hand copies them, joint for joint. When its fingertips touch something, the glove's motors push back on yours.</p>
+        <p class="lede"><b>A 13-DoF force-feedback glove and kinematically isomorphic robot hand.</b><br>Direct joint-to-joint teleoperation without retargeting, with real-time fingertip force feedback.</p>
         <div class="links" aria-label="Resources">
-          <span class="chip">Paper <small>soon</small></span>
-          <span class="chip">Code &amp; firmware <small>soon</small></span>
-          <span class="chip">CAD <small>soon</small></span>
+          <span class="chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></svg>Paper <small>soon</small></span>
+          <span class="chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg>Code &amp; firmware <small>soon</small></span>
+          <span class="chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.27 6.96 12 12.01l8.73-5.05M12 22.08V12"/></svg>CAD <small>soon</small></span>
         </div>
       </div>
     </div>
 
-    <div class="authors" data-nozh>
+    <div class="authors">
       <ul aria-label="Authors">
         <li><span>Pengfei Ye</span><sup>1,4</sup></li>
         <li><a href="https://yuxiang-ma.github.io/" target="_blank" rel="noopener">Yuxiang Ma</a><sup>1</sup></li>
@@ -464,8 +461,8 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
       <div class="ratio"><canvas id="cvHero" aria-label="Interactive 3D model of the glove and the robot hand replaying a recorded teleoperation session. Drag to rotate."></canvas></div>
       <div class="tag g" style="left:16px;top:14px">Glove <span>leader</span></div>
       <div class="tag h" style="right:16px;top:14px">Hand <span>follower</span></div>
-      <div class="hint">drag to rotate · recorded motion</div>
-      <div class="loading" id="heroLoading">loading CAD · 2.5 MB</div>
+      <div class="hint">Drag to rotate · recorded trajectory</div>
+      <div class="loading" id="heroLoading">Loading CAD · 2.5 MB</div>
     </div>
 
   </div>
@@ -474,40 +471,40 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
 <section class="band night" id="results">
   <div class="wrap">
     <div class="head">
-      <p class="eyebrow">Results</p>
-      <h2 class="title">What the feedback changes.</h2>
-      <p class="sub">An operator picked up potato chips and blueberries through the robot hand, with the glove's force feedback on and with it off. Then π0.5 policies were trained on each set of demonstrations.</p>
+      <p class="eyebrow">Key Results</p>
+      <h2 class="title">Impact of Force Feedback</h2>
+      <p class="sub">Across potato-chip and blueberry manipulation tasks, we compare teleoperation and downstream π0.5 policy execution with force feedback enabled versus disabled.</p>
     </div>
     <ul class="big3">
       <li class="big">
-        <p class="what">Chips broken while teleoperating</p>
+        <p class="what">Broken chips (teleoperation)</p>
         <p class="num">0<span class="vs">vs 5</span></p>
         <div class="cmp" role="img" aria-label="Chips broken: 0 with feedback on, 5 with feedback off">
           <div class="on"><span class="n">Feedback on</span><span class="track"><i style="--v:0%"></i></span><b>0</b></div>
           <div class="off"><span class="n">Feedback off</span><span class="track"><i style="--v:100%"></i></span><b>5</b></div>
         </div>
-        <p class="say">No chip broke with feedback on. Five broke with it off. 140 chips were picked up each way.</p>
-        <a class="more" href="#chips">Potato chips</a>
+        <p class="say">Zero chips fractured with force feedback enabled versus five with feedback disabled, across 140 picked chips per condition.</p>
+        <a class="more" href="#chips">Teleoperation results</a>
       </li>
       <li class="big">
-        <p class="what">Grip current on a chip</p>
+        <p class="what">Median chip grip current</p>
         <p class="num">−46<small>%</small></p>
         <div class="cmp" role="img" aria-label="Hand grip current: 150 milliamps with feedback on, 276 with feedback off">
           <div class="on"><span class="n">Feedback on</span><span class="track"><i style="--v:54.3%"></i></span><b>150 mA</b></div>
           <div class="off"><span class="n">Feedback off</span><span class="track"><i style="--v:100%"></i></span><b>276 mA</b></div>
         </div>
-        <p class="say">What the hand's motors draw while holding a chip. Less current means a lighter grip.</p>
-        <a class="more" href="#chipFig">The current curves</a>
+        <p class="say">Summed thumb and ring-finger motor current on the robot hand during chip transport, reflecting a substantially lighter grasp.</p>
+        <a class="more" href="#chipFig">Current profiles</a>
       </li>
       <li class="big">
-        <p class="what">Chips picked by a policy</p>
+        <p class="what">Autonomous policy success (chips)</p>
         <p class="num">75<small>%</small><span class="vs">vs 35%</span></p>
         <div class="cmp" style="--nw:10.6em" role="img" aria-label="Policy success on chips: 15 of 20 runs when trained on feedback-on demonstrations, 7 of 20 when trained on feedback-off demonstrations">
-          <div class="on"><span class="n">Trained with feedback</span><span class="track"><i style="--v:75%"></i></span><b>15 of 20</b></div>
-          <div class="off"><span class="n">Trained without</span><span class="track"><i style="--v:35%"></i></span><b>7 of 20</b></div>
+          <div class="on"><span class="n">Feedback-on data</span><span class="track"><i style="--v:75%"></i></span><b>15 of 20</b></div>
+          <div class="off"><span class="n">Feedback-off data</span><span class="track"><i style="--v:35%"></i></span><b>7 of 20</b></div>
         </div>
-        <p class="say">Two π0.5 policies, each run 20 times with no operator. One learned from the feedback-on demonstrations and also sees the hand's motor currents; the other is plain π0.5, and giving it the currents too does not help. On blueberries: 70% vs 40%.</p>
-        <a class="more" href="#chipPolicy">Policy runs</a>
+        <p class="say">Autonomous π0.5 rollouts over 20 trials per policy. The feedback-trained policy uses hand motor currents and reaches 75% versus 35% for baseline π0.5 (30% when the feedback-off policy also receives currents). On blueberries: 70% vs 40%.</p>
+        <a class="more" href="#chipPolicy">Policy evaluations</a>
       </li>
     </ul>
   </div>
@@ -519,15 +516,15 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
       <div class="demo-vid film-vid">
         <video src="assets/clips/overview.mp4" poster="assets/clips/overview.jpg" muted playsinline preload="metadata" aria-label="Top view, real speed. On the left the robot hand, on the right the operator's hand in the glove. The robot hand copies the finger motion, then holds a ball, then a potato chip."></video>
         <span class="vtag" style="left:12px;top:12px">Robot hand</span>
-        <span class="vtag" style="right:12px;top:12px">Operator's glove</span>
-        <span class="vtag" style="left:12px;bottom:12px">Real speed</span>
+        <span class="vtag" style="right:12px;top:12px">Operator glove</span>
+        <span class="vtag" style="left:12px;bottom:12px">1× speed</span>
       </div>
-      <figcaption class="proc">One operator, seen from above: moving freely, holding a ball, pinching a potato chip.</figcaption>
+      <figcaption class="proc">Overhead view at real-time speed: free-space tracking, ball grasping, and potato-chip pinching.</figcaption>
     </figure>
     <ul class="claims">
-      <li><h3>The same 13 joints on both</h3><p>The robot hand repeats the glove's joint axes: all parallel in CAD, ten exactly coincident, the middle finger's within 4 mm. A glove angle is sent to the hand as it is, with no retargeting.</p></li>
-      <li><h3>Force worked out at the fingertip</h3><p>When an object stops one of the hand's fingertips, a force is computed at that fingertip and shared over the joints of the same finger on the glove.</p></li>
-      <li><h3>A grasp you can feel and still twist</h3><p>Once two fingers hold an object, the glove holds the distance between them stiffly. Rolling and twisting the object stay free.</p></li>
+      <li><h3>Kinematic Isomorphism Across 13 DoF</h3><p>The robot hand replicates the glove's 13 joint axes—all parallel in CAD, ten coincident and the middle finger within 4 mm—allowing direct joint-to-joint teleoperation without retargeting.</p></li>
+      <li><h3>Fingertip-Space Force Rendering</h3><p>Contact forces are computed in Cartesian space at the obstructed fingertip and mapped through the finger Jacobian to the corresponding glove joints.</p></li>
+      <li><h3>Stiff Grasp Support with Free In-Hand Motion</h3><p>During two-finger grasps, the glove locks the inter-fingertip distance to render a firm surface while leaving rolling and twisting unconstrained.</p></li>
     </ul>
   </div>
 </section>
@@ -536,15 +533,15 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
   <div class="wrap">
     <div class="head">
       <p class="eyebrow">Hardware</p>
-      <h2 class="title">Thirteen joints, built twice.</h2>
-      <p class="sub">Four fingers. The thumb has four joints, the index, middle and ring fingers three each. Pick a joint to see the same axis on both machines.</p>
+      <h2 class="title">Shared 13-DoF Kinematic Structure</h2>
+      <p class="sub">Four actuated fingers: four joints on the thumb and three each on the index, middle, and ring fingers. Select any joint to inspect its corresponding axis on both devices.</p>
     </div>
     <div class="split">
       <div class="stage pair">
         <div class="ratio"><canvas id="cvIso" aria-label="3D view of glove and hand with the selected joint axis highlighted on both"></canvas></div>
         <div class="tag g" style="left:16px;top:14px">Glove</div>
         <div class="tag h" style="right:16px;top:14px">Hand</div>
-        <div class="hint">drag to rotate</div>
+        <div class="hint">Drag to rotate</div>
       </div>
       <div>
         <div class="fingers" id="jointMap"></div>
@@ -558,8 +555,8 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
   <div class="wrap">
     <div class="head">
       <p class="eyebrow">Mechanism</p>
-      <h2 class="title">Linkages put each axis where your joint is.</h2>
-      <p class="sub">A glove cannot place a motor inside your hand. Closed-chain linkages carry the servos to the back of the fingers and still turn each segment about the anatomical axis. The robot hand keeps the axes and drops the linkages.</p>
+      <h2 class="title">Linkage-Guided Anatomical Axes</h2>
+      <p class="sub">Closed-chain linkages relocate the glove actuators to the dorsal side of the fingers while preserving rotation about each anatomical joint axis. The robot hand retains identical axes in a direct-drive layout.</p>
     </div>
     <div class="tabs" role="tablist" aria-label="Glove modules">
       <button class="tab" role="tab" id="tab-mid_mcp" aria-selected="true" data-mod="mid_mcp">Middle-finger MCP</button>
@@ -569,7 +566,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
     <div class="split">
       <div class="stage">
         <div class="ratio"><canvas id="cvMech" aria-label="3D view of the selected glove module. Drag to rotate; use the slider to explode the assembly."></canvas></div>
-        <div class="hint" style="top:14px;bottom:auto">drag to rotate</div>
+        <div class="hint" style="top:14px;bottom:auto">Drag to rotate</div>
         <div class="viewer-ctl">
           <label for="explode">Explode <input type="range" id="explode" min="0" max="100" value="60"></label>
           <button class="btn" id="motionBtn" aria-pressed="false">Play motion</button>
@@ -580,26 +577,26 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
 
     <div class="panels">
       <figure><div class="pimg"><img src="assets/fig/axes_human.webp" width="1029" height="807" loading="lazy" alt="The operator's left hand with the 13 joint axes marked: MCP and PIP of index, middle and ring finger, and CMC, MCP and IP of the thumb. The ring finger's MCP motor sits outside the little finger, the middle finger's on the back of the hand."></div>
-        <figcaption><b>On your hand</b>Every motor axis sits on a joint. Where a motor does not fit, a rod or a linkage carries the axis there.</figcaption></figure>
+        <figcaption><b>Anatomical alignment</b>Every actuated axis aligns with a finger joint; linkages route actuation where adjacent fingers restrict clearance.</figcaption></figure>
       <figure><div class="pimg"><img src="assets/fig/axes_same.webp" width="1412" height="835" loading="lazy" alt="Line drawing of the robot hand with its 9 flexion and 4 abduction axes, next to a photo of the glove worn on the operator's hand, with the same 13 axes."></div>
-        <figcaption><b>On the robot hand and the glove</b>The same 13 axes: nine for flexion, four for abduction.</figcaption></figure>
+        <figcaption><b>Shared 13-DoF kinematics</b>The robot hand and worn glove share the same 13 axes: nine flexion and four abduction.</figcaption></figure>
       <figure><div class="pimg"><img src="assets/fig/ring_tilt.webp" width="1090" height="607" loading="lazy" alt="CAD view of the ring-finger module: MCP flexion axis tilted 34.8 degrees toward the palm, motor outside the little finger."></div>
-        <figcaption><b>The ring finger leans in</b>Its base is tilted 34.8° toward the palm, so the fingertip meets the thumb face to face.</figcaption></figure>
+        <figcaption><b>Palmar ring-finger cant</b>The ring-finger base is canted 34.8° toward the palm so its fingertip opposes the thumb squarely.</figcaption></figure>
     </div>
 
     <div class="tablebox">
       <table>
-        <thead><tr><th></th><th class="g-ink">Glove · leader</th><th class="h-ink">Hand · follower</th></tr></thead>
+        <thead><tr><th></th><th class="g-ink">Glove (Leader)</th><th class="h-ink">Hand (Follower)</th></tr></thead>
         <tbody>
-          <tr><th>Actuated joints</th><td>13</td><td>13, same axes</td></tr>
-          <tr><th>Servos</th><td>9 × XL330-M288, 4 × XL330-M077 at PIP / IP</td><td>13 × XL330-M288</td></tr>
-          <tr><th>Transmission</th><td>Closed-chain linkages around the finger</td><td>Direct drive, one servo per joint</td></tr>
-          <tr><th>Control mode</th><td>Voltage (PWM)</td><td>On-motor position loop, current-limited</td></tr>
-          <tr><th>Control loop</th><td colspan="2">One PC loop over both buses, above 500 Hz</td></tr>
-          <tr><th>Bus</th><td>OpenRB-150 with our 3 Mbps DMA bridge firmware</td><td>U2D2, 3 Mbps</td></tr>
-          <tr><th>Force sensing</th><td>Motor current</td><td>Motor current</td></tr>
-          <tr><th>Mass, CAD</th><td>478 g</td><td>441 g</td></tr>
-          <tr><th>Parts cost</th><td>under $400</td><td>under $400</td></tr>
+          <tr><th>Actuated DoF</th><td>13</td><td>13 (matched axes)</td></tr>
+          <tr><th>Actuators</th><td>9 × XL330-M288, 4 × XL330-M077 (PIP / IP)</td><td>13 × XL330-M288</td></tr>
+          <tr><th>Transmission</th><td>Closed-chain dorsal linkages</td><td>Direct drive (1 servo / joint)</td></tr>
+          <tr><th>Control mode</th><td>Voltage (PWM)</td><td>On-motor current-limited position</td></tr>
+          <tr><th>Control loop</th><td colspan="2">Single host loop across both buses (&gt;500 Hz)</td></tr>
+          <tr><th>Communication</th><td>OpenRB-150 (3 Mbps DMA bridge firmware)</td><td>U2D2 (3 Mbps)</td></tr>
+          <tr><th>Force estimation</th><td>Motor current</td><td>Motor current</td></tr>
+          <tr><th>Mass (CAD)</th><td>478 g</td><td>441 g</td></tr>
+          <tr><th>BOM cost</th><td>&lt;$400</td><td>&lt;$400</td></tr>
         </tbody>
       </table>
     </div>
@@ -609,60 +606,60 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
 <section class="band mist" id="control">
   <div class="wrap">
     <div class="head">
-      <p class="eyebrow">How it works</p>
-      <h2 class="title">Angles go out, force comes back.</h2>
-      <p class="sub">Two signals pass between the glove and the hand, more than 500 times a second. Your joint angles go to the hand. An estimate of the force on its fingertips comes back, and the glove's motors push on your fingers with it.</p>
+      <p class="eyebrow">Control &amp; Haptics</p>
+      <h2 class="title">Bilateral Control and Force Feedback</h2>
+      <p class="sub">At over 500 Hz, leader joint angles command the follower hand directly while estimated fingertip contact forces return as motor voltage commands to the glove.</p>
     </div>
 
     <figure class="fig">
-      <div class="diagram" role="img" aria-label="Signal flow. Command path: the glove's 13 joint angles are copied joint for joint, smoothed at 15 hertz, and sent to the robot hand as 13 target angles; each hand servo holds its target with its own position loop. Feedback path: the hand reports its angles and motor currents; the PC works out how far each fingertip is held back from its target, turns that depth into a fingertip force with a spring, splits the force into joint torques for the same finger of the glove, and sends them to the glove's motors as voltage.">
+      <div class="diagram" role="img" aria-label="Signal flow. Command path: the glove's 13 joint angles are copied joint for joint, smoothed at 15 hertz, and sent to the robot hand as 13 target angles; each hand servo holds its target with its own position loop. Feedback path: the hand reports its angles and motor currents; the host PC computes fingertip deflection from its target, applies a unilateral virtual spring, maps the force to glove joint torques, and outputs motor voltage commands.">
         <svg viewBox="0 0 1160 400" xmlns="http://www.w3.org/2000/svg">
           <defs>
             <marker id="aG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="cap g" d="M0 0L10 5L0 10z"/></marker>
             <marker id="aH" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="cap h" d="M0 0L10 5L0 10z"/></marker>
           </defs>
           <rect class="d-pc" x="256" y="24" width="648" height="352" rx="22"/>
-          <text class="d-m" x="276" y="364">PC · 500+ TIMES A SECOND</text>
+          <text class="d-m" x="276" y="364">HOST PC · 500+ HZ</text>
 
           <rect class="d-box" x="16" y="130" width="170" height="200" rx="16" style="stroke:var(--glove)"/>
           <text class="d-t" x="34" y="164">Glove</text>
-          <text class="d-m" x="34" y="184">ON YOUR HAND</text>
+          <text class="d-m" x="34" y="184">LEADER</text>
           <text class="d-s" x="34" y="218">13 servos</text>
-          <text class="d-s" x="34" y="240">read your joint</text>
-          <text class="d-s" x="34" y="260">angles, and push</text>
-          <text class="d-s" x="34" y="280">back on your fingers</text>
+          <text class="d-s" x="34" y="240">sense joint angles</text>
+          <text class="d-s" x="34" y="260">and render feedback</text>
+          <text class="d-s" x="34" y="280">torques</text>
 
           <rect class="d-box" x="974" y="130" width="170" height="200" rx="16" style="stroke:var(--hand)"/>
           <text class="d-t" x="992" y="164">Robot hand</text>
-          <text class="d-m" x="992" y="184">TOUCHES THE OBJECT</text>
+          <text class="d-m" x="992" y="184">FOLLOWER</text>
           <text class="d-s" x="992" y="218">13 servos</text>
-          <text class="d-s" x="992" y="240">each holds its target</text>
-          <text class="d-s" x="992" y="260">with its own position</text>
-          <text class="d-s" x="992" y="280">loop, current-limited</text>
+          <text class="d-s" x="992" y="240">on-motor position</text>
+          <text class="d-s" x="992" y="260">loop with current</text>
+          <text class="d-s" x="992" y="280">limiting</text>
 
-          <text class="d-m" x="430" y="54" style="fill:var(--glove-ink)">1 · COMMAND</text>
+          <text class="d-m" x="430" y="54" style="fill:var(--glove-ink)">1 · FORWARD COMMAND</text>
           <rect class="d-box" x="430" y="66" width="300" height="84" rx="14"/>
-          <text class="d-t" x="448" y="98">Copy the angles, joint for joint</text>
-          <text class="d-s" x="448" y="120">same 13 axes on both, no retargeting</text>
-          <text class="d-m" x="448" y="139">SMOOTHED AT 15 HZ</text>
+          <text class="d-t" x="448" y="98">Direct joint-to-joint mapping</text>
+          <text class="d-s" x="448" y="120">13 matched axes, zero retargeting</text>
+          <text class="d-m" x="448" y="139">15 HZ LOW-PASS FILTER</text>
 
-          <text class="d-m" x="276" y="228" style="fill:var(--hand-ink)">2 · FEEDBACK</text>
+          <text class="d-m" x="276" y="228" style="fill:var(--hand-ink)">2 · FORCE FEEDBACK</text>
           <rect class="d-box" x="708" y="240" width="176" height="104" rx="14"/>
-          <text class="d-t" x="724" y="270">Held back?</text>
-          <text class="d-s" x="724" y="292">fingertip target minus</text>
-          <text class="d-s" x="724" y="311">where the tip really is</text>
-          <text class="d-m" x="724" y="332">A DEPTH, IN MM</text>
+          <text class="d-t" x="724" y="270">Tip deflection</text>
+          <text class="d-s" x="724" y="292">target minus measured</text>
+          <text class="d-s" x="724" y="311">fingertip position</text>
+          <text class="d-m" x="724" y="332">PENETRATION (MM)</text>
 
           <rect class="d-box" x="492" y="240" width="176" height="104" rx="14"/>
           <text class="d-t" x="508" y="270">Fingertip force</text>
-          <text class="d-s" x="508" y="292">a spring on that depth,</text>
-          <text class="d-s" x="508" y="311">pushing outward only</text>
-          <text class="d-m" x="508" y="332">1 N/MM · MAX 8 N</text>
+          <text class="d-s" x="508" y="292">unilateral virtual</text>
+          <text class="d-s" x="508" y="311">spring model</text>
+          <text class="d-m" x="508" y="332">1 N/MM · 8 N CAP</text>
 
           <rect class="d-box" x="276" y="240" width="176" height="104" rx="14"/>
           <text class="d-t" x="292" y="270">Joint torques</text>
-          <text class="d-s" x="292" y="292">split over the joints</text>
-          <text class="d-s" x="292" y="311">of that glove finger</text>
+          <text class="d-s" x="292" y="292">mapped to glove</text>
+          <text class="d-s" x="292" y="311">finger actuators</text>
           <text class="d-m" x="292" y="332">τ = Jᵀ F</text>
 
           <path class="flow g" marker-end="url(#aG)" d="M101 130 C101 92 300 108 424 108"/>
@@ -680,78 +677,78 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
           <text class="d-m" x="221" y="277" text-anchor="middle">VOLTAGE</text>
         </svg>
       </div>
-      <figcaption class="proc">Orange is the command, green is the feedback. Neither device has a force sensor: the hand's servos report their angle and current, and the PC works out the rest.</figcaption>
+      <figcaption class="proc">Command path (orange) and feedback path (green). Contact forces are estimated purely from the hand servos' position error and motor current without dedicated force sensors.</figcaption>
     </figure>
 
     <div class="demo-head">
       <div>
-        <h3>What you feel depends on what the hand is doing</h3>
-        <p>Each finger is in one of three states and moves between them on its own.</p>
+        <h3>Three-State Contact Controller</h3>
+        <p>Each finger transitions autonomously between free motion, single-finger contact, and two-finger grasp holding.</p>
       </div>
     </div>
     <div class="states">
       <article class="state">
         <svg viewBox="0 0 96 48" aria-hidden="true"><rect x="14" y="9" width="14" height="30" rx="7" fill="none" stroke="currentColor" stroke-width="2"/><rect x="68" y="9" width="14" height="30" rx="7" fill="none" stroke="currentColor" stroke-width="2"/></svg>
         <p class="k">State 1</p>
-        <h3>Moving freely</h3>
-        <p class="when">Nothing is touched.</p>
+        <h3>Free Motion</h3>
+        <p class="when">No contact detected.</p>
         <dl>
-          <div><dt class="h">Hand</dt><dd>Follows your joint angles.</dd></div>
-          <div><dt class="g">Glove</dt><dd>Its motors only cancel their own friction and back-EMF, so the glove feels light. Nothing comes back from the hand.</dd></div>
+          <div><dt class="h">Hand</dt><dd>Tracks leader joint angles directly.</dd></div>
+          <div><dt class="g">Glove</dt><dd>Compensates internal friction and back-EMF for low mechanical impedance.</dd></div>
         </dl>
       </article>
       <article class="state">
         <svg viewBox="0 0 96 48" aria-hidden="true"><circle cx="48" cy="24" r="10" fill="var(--loop)" opacity=".28"/><circle cx="48" cy="24" r="10" fill="none" stroke="var(--loop)" stroke-width="2"/><rect x="14" y="9" width="14" height="30" rx="7" fill="none" stroke="currentColor" stroke-width="2"/><rect x="58" y="9" width="14" height="30" rx="7" fill="var(--hand)" stroke="currentColor" stroke-width="2"/></svg>
         <p class="k">State 2</p>
-        <h3>Touching</h3>
-        <p class="when">An object stops one of the hand's fingertips. This is noticed in about 30 ms.</p>
+        <h3>Single-Finger Contact</h3>
+        <p class="when">A fingertip is impeded by an object (detected in ~30 ms).</p>
         <dl>
-          <div><dt class="h">Hand</dt><dd>Keeps pressing toward your angle, with its current limited.</dd></div>
-          <div><dt class="g">Glove</dt><dd>The motors of that finger push it back open. The further you press past the surface, the harder they push.</dd></div>
+          <div><dt class="h">Hand</dt><dd>Continues tracking the commanded angle under current limiting.</dd></div>
+          <div><dt class="g">Glove</dt><dd>Applies opposing torque proportional to fingertip penetration depth.</dd></div>
         </dl>
       </article>
       <article class="state">
         <svg viewBox="0 0 96 48" aria-hidden="true"><circle cx="48" cy="26" r="10" fill="var(--loop)" opacity=".28"/><circle cx="48" cy="26" r="10" fill="none" stroke="var(--loop)" stroke-width="2"/><rect x="24" y="11" width="14" height="30" rx="7" fill="var(--hand)" stroke="currentColor" stroke-width="2"/><rect x="58" y="11" width="14" height="30" rx="7" fill="var(--hand)" stroke="currentColor" stroke-width="2"/><path d="M31 4H65M31 1V7M65 1V7" fill="none" stroke="var(--loop)" stroke-width="2" stroke-linecap="round"/></svg>
         <p class="k">State 3</p>
-        <h3>Holding</h3>
-        <p class="when">The thumb and one finger both press on the same object.</p>
+        <h3>Grasp Hold</h3>
+        <p class="when">Thumb and an opposing finger simultaneously contact the object.</p>
         <dl>
-          <div><dt class="g">Glove</dt><dd>The joints of those two fingers switch to the servo's own position loop and hold the distance between your fingertips. It feels like a hard surface, and you can still roll or twist the object.</dd></div>
-          <div><dt class="h">Hand</dt><dd>Pressing into that surface tightens the hand's grip. Opening your fingers releases it.</dd></div>
+          <div><dt class="g">Glove</dt><dd>Engages on-servo position control along the inter-fingertip distance, rendering a firm surface while permitting rolling and twisting.</dd></div>
+          <div><dt class="h">Hand</dt><dd>Further indentation increases grip force; opening the fingers releases the hold.</dd></div>
         </dl>
       </article>
     </div>
 
     <div class="demo-head">
       <div>
-        <h3>One pinch, start to finish</h3>
-        <p>The three states in one recorded pinch between the thumb and the index finger.</p>
+        <h3>Single Pinch State Transition</h3>
+        <p>A recorded thumb–index pinch illustrating all three controller states in sequence.</p>
       </div>
     </div>
     <figure class="avg pinch" id="pinchFig">
       <div class="legend" aria-hidden="true">
         <b>Fingertip distance</b>
-        <span><i style="background:var(--glove)"></i>glove</span>
-        <span><i style="background:var(--hand)"></i>robot hand</span>
-        <span><i class="wall"></i>the wall the glove holds</span>
+        <span><i style="background:var(--glove)"></i>Glove</span>
+        <span><i style="background:var(--hand)"></i>Robot hand</span>
+        <span><i class="wall"></i>Held grasp constraint</span>
       </div>
       <div class="pinch-plot" id="pinchPlot" role="img" aria-label="One recorded pinch over 2.4 seconds. Fingertip gap: both close from about 100 mm; at contact the glove closes a little further than the hand; then the gap is held near 53 mm until release. Motor current: the hand's current peaks at contact near 470 mA and falls once the gap is held; the glove's current follows."></div>
       <div class="pinch-foot">
         <button class="btn" id="pinchBtn" aria-pressed="true">Pause</button>
         <p id="pinchSay"></p>
       </div>
-      <figcaption class="proc">Fingertip distance is thumb to index finger. Motor current is the largest one on each side. Shown four times slower than real time.</figcaption>
+      <figcaption class="proc">Thumb–index fingertip separation and peak per-side motor current, played at 0.25× speed.</figcaption>
     </figure>
     <div class="kpis two why">
       <figure class="avg">
-        <h4 class="fig-title">Why the force is worked out at the fingertip</h4>
-        <p class="proc">Send each joint's current straight back to the same joint, and in a pinch the pushes nearly cancel. Work out one force at the fingertip first, and 17 times more of it reaches your fingers.</p>
-        <svg id="tipPlot" viewBox="0 0 520 100" role="img" aria-label="Bar chart. Net force pushing a pinch apart: 0.05 newtons joint by joint, 0.84 newtons from the fingertip."></svg>
-        <p class="proc">Net force that pushes a pinch apart, in newtons.</p>
+        <h4 class="fig-title">Fingertip-Space vs. Joint-Space Feedback</h4>
+        <p class="proc">Mapping each joint's current directly back to the same joint causes opposing torques to largely cancel during a pinch. Computing a unified Cartesian fingertip force first delivers 17× stronger net separating force at the fingertips.</p>
+        <svg id="tipPlot" viewBox="0 0 520 100" role="img" aria-label="Bar chart. Net force pushing a pinch apart: 0.05 newtons joint-space mapping, 0.84 newtons fingertip-space mapping."></svg>
+        <p class="proc">Net separating force during a thumb–middle pinch (N).</p>
       </figure>
       <figure class="avg">
-        <h4 class="fig-title">What a milliamp means in newtons</h4>
-        <p class="proc">Neither device has a force sensor, so both robot hands were pressed against a load cell once. At 100 mA above its free-motion current, our hand presses with 2.4 N and Wuji Hand 2 with 0.5 N.</p>
+        <h4 class="fig-title">Current-to-Force Calibration</h4>
+        <p class="proc">Static load-cell calibration relates motor current to fingertip normal force across both hands: at 100 mA above free-motion baseline, our hand exerts 2.4 N and Wuji Hand 2 exerts 0.5 N.</p>
         <img src="assets/fig/force_cal.webp" width="1201" height="434" loading="lazy" alt="Fingertip force against motor current for our hand and for Wuji Hand 2, measured with a load cell. Both curves rise and level off near 5 newtons.">
       </figure>
     </div>
@@ -761,9 +758,9 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
 <section class="band replay" id="replay">
   <div class="wrap">
     <div class="head">
-      <p class="eyebrow">Replay</p>
-      <h2 class="title">One recorded session, replayed.</h2>
-      <p class="sub">Six clips from one recording with feedback on. Both models follow the logged joint angles. The lanes show motor current on each side, processed the same way, and when the pinch was locked.</p>
+      <p class="eyebrow">Kinematic Replay</p>
+      <h2 class="title">Synchronized 3D Session Replay</h2>
+      <p class="sub">Six segments from a force-feedback teleoperation session. Both CAD models follow logged joint angles alongside matched motor-current traces and grasp-lock intervals.</p>
     </div>
     <div class="tabs" role="tablist" aria-label="Recorded clips" id="clipTabs"></div>
     <p class="clipnote" id="clipNote" aria-live="polite"></p>
@@ -771,7 +768,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
       <div class="ratio"><canvas id="cvReplay" aria-label="3D replay of glove and hand from a recorded log"></canvas></div>
       <div class="tag g" style="left:16px;top:14px">Glove <span>logged motor angles</span></div>
       <div class="tag h" style="right:16px;top:14px">Hand <span>logged joint angles</span></div>
-      <div class="hint">drag to rotate</div>
+      <div class="hint">Drag to rotate</div>
     </div>
     <canvas class="traces" id="cvTraces" aria-label="Time traces of hand current, glove current and lock state"></canvas>
     <div class="transport">
@@ -780,11 +777,11 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
       <output id="clock" for="scrub">0.0 s</output>
     </div>
     <div class="legend">
-      <span><i style="background:var(--hand)"></i>hand motor current</span>
-      <span><i style="background:var(--glove)"></i>glove motor current</span>
-      <span><i style="background:var(--loop);opacity:.35;height:10px"></i>pinch locked</span>
+      <span><i style="background:var(--hand)"></i>Hand motor current</span>
+      <span><i style="background:var(--glove)"></i>Glove motor current</span>
+      <span><i style="background:var(--loop);opacity:.35;height:10px"></i>Grasp hold active</span>
     </div>
-    <p class="proc">Both lanes get the same processing: rectified motor current, low-passed at 4.5 Hz, summed over the pinching pair. Each lane has its own axis, in mA. Nothing is retimed.</p>
+    <p class="proc">Both traces apply identical signal processing: rectified motor current, 4.5 Hz zero-phase low-pass filtering, summed over the active pinching pair, shown at original timestamps on independent y-axes (mA).</p>
   </div>
 </section>
 
@@ -792,67 +789,67 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
   <div class="wrap">
     <div class="head">
       <p class="eyebrow">Teleoperation</p>
-      <h2 class="title">With feedback, a lighter grip.</h2>
-      <p class="sub">A person wears the glove and drives the robot hand through three tasks. Potato chips and blueberries were recorded with the feedback on and with it off: with feedback the hand grips more lightly, and no chip breaks.</p>
+      <h2 class="title">Force-Regulated Teleoperation</h2>
+      <p class="sub">A human operator teleoperated the robot hand across three dexterous tasks. Comparing force feedback enabled versus disabled on potato chips and blueberries, enabling feedback yields lighter grasps and zero chip breakage.</p>
     </div>
     <div class="demo-head task-first" id="chips">
       <div>
-        <p class="doer human">Teleoperated · a person wears the glove</p>
-        <h3>Task 1: potato chips, thumb and ring finger</h3>
-        <p>A chip is light, stiff and brittle, and it lies flat on the box. The hand pinches it between the thumb and the ring finger and carries it to a bowl. 140 demonstrations, 70 with feedback on and 70 with it off, two chips each.</p>
+        <p class="doer human">Teleoperation · human operator</p>
+        <h3>Task 1: Potato Chips (Thumb &amp; Ring Finger)</h3>
+        <p>Thin, brittle chips resting flat on a box are pinched between the thumb and ring finger and transferred to a bowl. Dataset: 140 demonstrations (70 feedback on, 70 feedback off; two chips per trial).</p>
       </div>
     </div>
     <div class="kpis">
       <div class="kpi">
-        <p class="what">Chips broken</p>
+        <p class="what">Broken chips</p>
         <p class="num">0<span class="vs">vs 5</span></p>
         <div class="cmp" role="img" aria-label="Chips broken: 0 with feedback on, 5 with feedback off">
           <div class="on"><span class="n">Feedback on</span><span class="track"><i style="--v:0%"></i></span><b>0</b></div>
           <div class="off"><span class="n">Feedback off</span><span class="track"><i style="--v:100%"></i></span><b>5</b></div>
         </div>
-        <p class="say">Out of the 140 chips picked up in each condition.</p>
+        <p class="say">Across 140 chips picked per condition.</p>
       </div>
       <div class="kpi">
-        <p class="what">Grip current</p>
+        <p class="what">Median grip current</p>
         <p class="num">−46<small>%</small></p>
         <div class="cmp" role="img" aria-label="Hand grip current: 150 milliamps with feedback on, 276 with feedback off">
           <div class="on"><span class="n">Feedback on</span><span class="track"><i style="--v:54.3%"></i></span><b>150 mA</b></div>
           <div class="off"><span class="n">Feedback off</span><span class="track"><i style="--v:100%"></i></span><b>276 mA</b></div>
         </div>
-        <p class="say">What the hand's thumb and ring-finger motors draw while holding a chip. Median over the demonstrations, p &lt; 0.001.</p>
+        <p class="say">Summed thumb and ring-finger motor current during chip holds (median over demonstrations, p &lt; 0.001).</p>
       </div>
       <div class="kpi">
-        <p class="what">Peak current in a pinch</p>
+        <p class="what">Peak pinch current</p>
         <p class="num">−37<small>%</small></p>
         <div class="cmp" role="img" aria-label="Peak hand current in a pinch: 255 milliamps with feedback on, 407 with feedback off">
           <div class="on"><span class="n">Feedback on</span><span class="track"><i style="--v:62.7%"></i></span><b>255 mA</b></div>
           <div class="off"><span class="n">Feedback off</span><span class="track"><i style="--v:100%"></i></span><b>407 mA</b></div>
         </div>
-        <p class="say">The highest current reached in each pinch that carried a chip away. Median over those pinches.</p>
+        <p class="say">Median peak hand current across successful chip-transport pinches.</p>
       </div>
     </div>
     <figure class="avg" id="chipFig">
-      <h4 class="fig-title">Motor current through a chip pinch</h4>
+      <h4 class="fig-title">Pinch-Aligned Motor Current: Potato Chips</h4>
       <div class="legend" aria-hidden="true">
-        <span><i style="background:var(--glove)"></i>glove, feedback on</span>
-        <span><i style="background:var(--hand)"></i>hand, feedback on</span>
-        <span><i class="dash"></i>feedback off</span>
-        <span><i class="ci"></i>95% confidence band</span>
+        <span><i style="background:var(--glove)"></i>Glove (feedback on)</span>
+        <span><i style="background:var(--hand)"></i>Hand (feedback on)</span>
+        <span><i class="dash"></i>Feedback off</span>
+        <span><i class="ci"></i>95% CI</span>
       </div>
-      <div class="avg-plot" id="chipAvg" role="img" aria-label="Mean motor current around a chip pinch, two lanes. Glove: with feedback on it rises from about 55 to 115 mA by 2 s; with feedback off it stays near 50 mA. Hand: with feedback on it rises to about 165 mA; with feedback off to about 315 mA."><p class="loadmsg" id="chipLoad">loading</p></div>
+      <div class="avg-plot" id="chipAvg" role="img" aria-label="Mean motor current around a chip pinch, two lanes. Glove: with feedback on it rises from about 55 to 115 mA by 2 s; with feedback off it stays near 50 mA. Hand: with feedback on it rises to about 165 mA; with feedback off to about 315 mA."><p class="loadmsg" id="chipLoad">Loading</p></div>
       <div class="tip" id="chipAvgTip" hidden></div>
-      <figcaption class="proc">Every pinch of a group is lined up at the moment the ring finger closes, then averaged. Top: the hand's thumb and ring-finger motors. Bottom: the same motors on the glove, which are what push on the operator's fingers. Shaded bands are 95% intervals.</figcaption>
-      <details class="avg-table"><summary>Show the numbers</summary><div class="tablebox" id="chipTable"></div></details>
+      <figcaption class="proc">All pinches aligned at ring-finger closure and averaged per condition. Top: robot hand thumb and ring-finger current. Bottom: corresponding glove actuator current rendering haptic feedback. Shaded regions denote 95% confidence intervals.</figcaption>
+      <details class="avg-table"><summary>View numerical table</summary><div class="tablebox" id="chipTable"></div></details>
     </figure>
     <div class="demo-head">
       <div>
-        <h3>A clean demonstration, and two of the chips that broke</h3>
-        <p>First a whole feedback-on demonstration. Then two of the feedback-off pinches in which a chip broke, slowed to one-eighth speed around the break.</p>
+        <h3>Representative Feedback-On Trial vs. Fracture Failures</h3>
+        <p>A full feedback-on demonstration alongside two feedback-off fracture events, slowed to 1/8× speed around the moment of breakage.</p>
       </div>
       <div class="tabs chip-tabs" role="tablist" aria-label="Chip demonstrations">
         <button class="tab" role="tab" data-chip="on" aria-selected="true">Feedback on</button>
-        <button class="tab" role="tab" data-chip="break1" aria-selected="false">Feedback off: a chip snaps</button>
-        <button class="tab" role="tab" data-chip="break2" aria-selected="false">Feedback off: a chip shatters</button>
+        <button class="tab" role="tab" data-chip="break1" aria-selected="false">Feedback off · snap</button>
+        <button class="tab" role="tab" data-chip="break2" aria-selected="false">Feedback off · shatter</button>
       </div>
     </div>
     <figure class="run chip-run">
@@ -870,61 +867,61 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
           <output id="chipClock">0 s</output>
         </div>
         <div class="legend run-legend" aria-hidden="true">
-          <span><i style="background:var(--glove);height:2px"></i>glove current</span>
-          <span><i style="background:var(--hand);height:2px"></i>hand current</span>
-          <span class="only-on"><i class="k-fb"></i>glove rendering contact</span>
-          <span class="only-on"><i class="k-carry"></i>chip carried to the bowl</span>
-          <span class="only-break" hidden><i class="k-slow"></i>shown in slow motion</span>
-          <span class="only-break" hidden><i class="k-snap"></i>chip breaks</span>
+          <span><i style="background:var(--glove);height:2px"></i>Glove current</span>
+          <span><i style="background:var(--hand);height:2px"></i>Hand current</span>
+          <span class="only-on"><i class="k-fb"></i>Contact feedback active</span>
+          <span class="only-on"><i class="k-carry"></i>Chip carried to bowl</span>
+          <span class="only-break" hidden><i class="k-slow"></i>Slow-motion window</span>
+          <span class="only-break" hidden><i class="k-snap"></i>Fracture instant</span>
         </div>
       </div>
       <figcaption class="run-cap">
-        <h3 id="chipH">Feedback on: two chips, uncut</h3>
-        <p id="chipP">The large view is the side camera, level with the box top. It shows how far the fingertips are above the chip. The glove pushes back each time the fingers meet a chip, and the hand current stays low.</p>
+        <h3 id="chipH">Feedback on: two intact chips</h3>
+        <p id="chipP">The primary side view is level with the box surface to show fingertip clearance. Force feedback engages upon each contact, keeping hand grip current low throughout transport.</p>
         <dl class="facts" id="chipFacts"></dl>
-        <p class="small">The three cameras are synchronized frame for frame. The current axes are the same in all three clips.</p>
+        <p class="small">Synchronized three-camera recordings plotted on shared current scales across all clips.</p>
       </figcaption>
     </figure>
 
-    <div class="demo-head" id="berries">
+    <div class="demo-head task-sep" id="berries">
       <div>
-        <p class="doer human">Teleoperated · a person wears the glove</p>
-        <h3>Task 2: blueberries, thumb and middle finger</h3>
-        <p>A blueberry is small and soft. Here the pinch is between the thumb and the middle finger, so the feedback has to reach a different finger. 140 demonstrations, 70 with feedback on and 70 with it off, three berries each.</p>
+        <p class="doer human">Teleoperation · human operator</p>
+        <h3>Task 2: Blueberries (Thumb &amp; Middle Finger)</h3>
+        <p>Soft, small blueberries are pinched between the thumb and middle finger, evaluating force feedback on a distinct finger pair. Dataset: 140 demonstrations (70 feedback on, 70 feedback off; three berries per trial).</p>
       </div>
     </div>
     <div class="kpis one">
       <div class="kpi wide">
         <div>
-          <p class="what">Grip current</p>
+          <p class="what">Median grip current</p>
           <p class="num">−32<small>%</small></p>
         </div>
         <div class="cmp" role="img" aria-label="Hand grip current: 103 milliamps with feedback on, 150 with feedback off">
           <div class="on"><span class="n">Feedback on</span><span class="track"><i style="--v:68.7%"></i></span><b>103 mA</b></div>
           <div class="off"><span class="n">Feedback off</span><span class="track"><i style="--v:100%"></i></span><b>150 mA</b></div>
         </div>
-        <p class="say">What the hand's thumb and middle-finger motors draw while holding a berry. Median over the 70 demonstrations of each group, p &lt; 0.001.</p>
+        <p class="say">Summed thumb and middle-finger motor current during holds (median across 70 demonstrations per condition, p &lt; 0.001).</p>
       </div>
     </div>
 
     <figure class="avg" id="avgFig">
-      <h4 class="fig-title">Motor current through a blueberry pinch</h4>
+      <h4 class="fig-title">Pinch-Aligned Motor Current: Blueberries</h4>
       <div class="legend" aria-hidden="true">
-        <span><i style="background:var(--glove)"></i>glove, feedback on</span>
-        <span><i style="background:var(--hand)"></i>hand, feedback on</span>
-        <span><i class="dash"></i>feedback off</span>
-        <span><i class="ci"></i>95% confidence band</span>
+        <span><i style="background:var(--glove)"></i>Glove (feedback on)</span>
+        <span><i style="background:var(--hand)"></i>Hand (feedback on)</span>
+        <span><i class="dash"></i>Feedback off</span>
+        <span><i class="ci"></i>95% CI</span>
       </div>
-      <div class="avg-plot" id="avgPlot" role="img" aria-label="Mean motor current around a pinch, two lanes. Glove: with feedback on it rises from about 57 to 87 mA by 2 s; with feedback off it stays flat near 55 mA. Hand: with feedback on it levels near 112 mA; with feedback off it climbs to about 170 mA."><p class="loadmsg" id="avgLoad">loading 425 pinches</p></div>
+      <div class="avg-plot" id="avgPlot" role="img" aria-label="Mean motor current around a pinch, two lanes. Glove: with feedback on it rises from about 57 to 87 mA by 2 s; with feedback off it stays flat near 55 mA. Hand: with feedback on it levels near 112 mA; with feedback off it climbs to about 170 mA."><p class="loadmsg" id="avgLoad">Loading 425 pinches</p></div>
       <div class="tip" id="avgTip" hidden></div>
-      <figcaption class="proc">213 pinches with feedback on and 212 with it off, lined up at the moment the middle finger closes, then averaged. Currents are rectified, low-passed at 4.5 Hz and summed over the thumb and middle-finger motors. Shaded bands are 95% intervals.</figcaption>
-      <details class="avg-table"><summary>Show the numbers</summary><div class="tablebox" id="avgTable"></div></details>
+      <figcaption class="proc">Pinch-aligned averages over 213 feedback-on and 212 feedback-off pinches, aligned at middle-finger closure. Currents are rectified, low-pass filtered at 4.5 Hz, and summed across thumb and middle-finger motors. Shaded bands show 95% confidence intervals.</figcaption>
+      <details class="avg-table"><summary>View numerical table</summary><div class="tablebox" id="avgTable"></div></details>
     </figure>
 
     <div class="demo-head">
       <div>
-        <h3>One pinch from each group</h3>
-        <p>Each clip is the pinch whose two curves sit closest to its group's average. Same camera, same axes.</p>
+        <h3>Representative Single-Pinch Trials</h3>
+        <p>Selected as the individual pinch closest to each group's mean current trajectory, shown from identical viewpoints and scales.</p>
       </div>
       <div class="tabs" role="tablist" aria-label="Example pinches">
         <button class="tab" role="tab" id="clip-on" data-clip="on" aria-selected="true">Feedback on</button>
@@ -947,20 +944,20 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
         <p class="clipnote" id="demoNote" aria-live="polite"></p>
       </div>
     </div>
-    <div class="demo-head" id="bulbDemo">
+    <div class="demo-head task-sep" id="bulbDemo">
       <div>
-        <p class="doer human">Teleoperated · a person wears the glove</p>
-        <h3>Task 3: a light bulb, thumb and index finger</h3>
-        <p>The bulb sits loosely in its socket. The hand screws it in between two fingertips, then pulls the chain switch. 70 demonstrations, with feedback on.</p>
+        <p class="doer human">Teleoperation · human operator</p>
+        <h3>Task 3: Light Bulb Installation (Thumb &amp; Index Finger)</h3>
+        <p>The robot hand screws a loose light bulb into its socket via repeated in-hand fingertip rolls, then pulls the chain switch. Dataset: 70 force-feedback demonstrations.</p>
       </div>
     </div>
     <div class="player" data-runs="bulbDemo">
       <div class="run-extra">
         <ol class="seq">
-          <li>Pinch the neck of the bulb between thumb and index finger.</li>
-          <li>Roll it. The glove holds the distance between the fingertips, so the grip does not loosen.</li>
-          <li>Let go, open, pinch again.</li>
-          <li>When the black tape on the bulb faces the camera, pull the chain. The lamp lights.</li>
+          <li>Pinch the bulb neck between the thumb and index finger.</li>
+          <li>Roll the bulb in-hand while the glove maintains inter-fingertip spacing to prevent slip.</li>
+          <li>Release, reposition, and re-grasp for successive twists.</li>
+          <li>Once the black alignment mark faces the camera, pull the chain switch to illuminate the lamp.</li>
         </ol>
       </div>
     </div>
@@ -970,192 +967,192 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
 <section class="band" id="policy">
   <div class="wrap">
     <div class="head">
-      <p class="eyebrow">Learned policies</p>
-      <h2 class="title">Then the robot does it alone.</h2>
-      <p class="sub">π0.5 policies trained on the demonstrations above drive the arm and the hand with no operator. Their grip is measured exactly as the demonstrations' is, so the two can be read side by side.</p>
+      <p class="eyebrow">Autonomous Policies</p>
+      <h2 class="title">Autonomous Policy Execution</h2>
+      <p class="sub">π0.5 visuomotor policies trained on the collected demonstrations execute the full arm-and-hand tasks autonomously, evaluated under identical current-based grip metrics.</p>
     </div>
-    <div class="demo-head" id="chipPolicy">
+    <div class="demo-head task-first" id="chipPolicy">
       <div>
-        <p class="doer robot">Autonomous · no operator</p>
-        <h3>Potato chips: the policy trained with feedback finishes more often and crushes nothing</h3>
-        <p>Three π0.5 policies, 20 runs each. The first learned from the 70 demonstrations with feedback, and also takes the hand's motor currents as input. The second is plain π0.5 on the 70 demonstrations without feedback. The third learned from those same demonstrations but gets the currents too, so it has the same inputs as the first.</p>
+        <p class="doer robot">Autonomous · visuomotor policy</p>
+        <h3>Potato Chips: Higher Success and Zero Breakage</h3>
+        <p>Three π0.5 policies evaluated over 20 autonomous rollouts each: (1) trained on 70 feedback-on demonstrations with motor-current inputs, (2) baseline π0.5 trained on 70 feedback-off demonstrations, and (3) an input-matched ablation trained on the same 70 feedback-off demonstrations with motor-current inputs.</p>
       </div>
     </div>
     <div class="kpis">
       <div class="kpi">
-        <p class="what">Success</p>
+        <p class="what">Success rate</p>
         <p class="num">75<small>%</small><span class="vs">vs 35%</span></p>
-        <div class="cmp" style="--nw:10.4em" role="img" aria-label="Policy success on chips: 15 of 20 runs when trained on feedback-on demonstrations, 7 of 20 when trained on feedback-off demonstrations, 6 of 20 when that policy also sees motor currents">
+        <div class="cmp" style="--nw:9.6em" role="img" aria-label="Policy success on chips: 15 of 20 runs when trained on feedback-on demonstrations, 7 of 20 when trained on feedback-off demonstrations, 6 of 20 when that policy also sees motor currents">
           <div class="on"><span class="n">With feedback</span><span class="track"><i style="--v:75%"></i></span><b>15 of 20</b></div>
           <div class="off"><span class="n">Without</span><span class="track"><i style="--v:35%"></i></span><b>7 of 20</b></div>
-          <div class="off alt"><span class="n">Without, sees currents</span><span class="track"><i style="--v:30%"></i></span><b>6 of 20</b></div>
+          <div class="off alt"><span class="n">Without + current</span><span class="track"><i style="--v:30%"></i></span><b>6 of 20</b></div>
         </div>
-        <p class="say">Runs with both chips in the bowl. Seeing the currents does not make up for demonstrations recorded without feedback.</p>
+        <p class="say">Trials placing both chips in the bowl. Adding current inputs to feedback-off data does not recover feedback-on performance.</p>
       </div>
       <div class="kpi">
-        <p class="what">Runs with a crushed chip</p>
+        <p class="what">Crushed-chip rollouts</p>
         <p class="num">0<span class="vs">vs 6</span></p>
-        <div class="cmp" style="--nw:10.4em" role="img" aria-label="Runs with a crushed chip: 0 of 20 when trained on feedback-on demonstrations, 6 of 20 when trained on feedback-off demonstrations, 3 of 20 when that policy also sees motor currents">
+        <div class="cmp" style="--nw:9.6em" role="img" aria-label="Runs with a crushed chip: 0 of 20 when trained on feedback-on demonstrations, 6 of 20 when trained on feedback-off demonstrations, 3 of 20 when that policy also sees motor currents">
           <div class="on"><span class="n">With feedback</span><span class="track"><i style="--v:0%"></i></span><b>0 of 20</b></div>
           <div class="off"><span class="n">Without</span><span class="track"><i style="--v:30%"></i></span><b>6 of 20</b></div>
-          <div class="off alt"><span class="n">Without, sees currents</span><span class="track"><i style="--v:15%"></i></span><b>3 of 20</b></div>
+          <div class="off alt"><span class="n">Without + current</span><span class="track"><i style="--v:15%"></i></span><b>3 of 20</b></div>
         </div>
-        <p class="say">Out of 20 runs for each policy.</p>
+        <p class="say">Rollouts with at least one fractured chip out of 20 trials per policy.</p>
       </div>
       <div class="kpi">
-        <p class="what">Grip current</p>
+        <p class="what">Median grip current</p>
         <p class="num">−32<small>%</small></p>
-        <div class="cmp" style="--nw:10.4em" role="img" aria-label="Policy grip current on chips: 154 milliamps when trained on feedback-on demonstrations, 227 when trained on feedback-off demonstrations, 308 when that policy also sees motor currents">
+        <div class="cmp" style="--nw:9.6em" role="img" aria-label="Policy grip current on chips: 154 milliamps when trained on feedback-on demonstrations, 227 when trained on feedback-off demonstrations, 308 when that policy also sees motor currents">
           <div class="on"><span class="n">With feedback</span><span class="track"><i style="--v:50%"></i></span><b>154 mA</b></div>
           <div class="off"><span class="n">Without</span><span class="track"><i style="--v:73.7%"></i></span><b>227 mA</b></div>
-          <div class="off alt"><span class="n">Without, sees currents</span><span class="track"><i style="--v:100%"></i></span><b>308 mA</b></div>
+          <div class="off alt"><span class="n">Without + current</span><span class="track"><i style="--v:100%"></i></span><b>308 mA</b></div>
         </div>
-        <p class="say">First against second policy, over the pinches that carried a chip in finished runs, p &lt; 0.01. The demonstrations they learned from: 150 and 276 mA.</p>
+        <p class="say">Feedback-on vs. feedback-off policy across successful chip-carrying pinches (p &lt; 0.01). Training demonstration medians: 150 and 276 mA.</p>
       </div>
     </div>
     <div class="trio" data-film>
       <figure>
-        <div class="demo-vid"><video src="assets/clips/tri_chip_on.mp4" muted playsinline preload="metadata" aria-label="Head camera, potato chips, policy taught with feedback: both chips in the bowl"></video><span class="vtag" style="right:10px;top:10px">8× speed</span></div>
-        <figcaption><b>Taught with feedback</b><span>Input: cameras, joints, motor currents</span><strong class="ok">Both chips in the bowl</strong></figcaption>
+        <div class="demo-vid"><video src="assets/clips/tri_chip_on.mp4" muted playsinline preload="metadata" aria-label="Head camera, potato chips, policy trained with feedback: both chips in the bowl"></video><span class="vtag" style="right:10px;top:10px">8× speed</span></div>
+        <figcaption><b>Feedback-on policy</b><span>Inputs: cameras, joints, currents</span><strong class="ok">Both chips placed intact</strong></figcaption>
       </figure>
       <figure>
-        <div class="demo-vid"><video src="assets/clips/tri_chip_off.mp4" muted playsinline preload="metadata" aria-label="Head camera, potato chips, policy taught without: a chip is crushed"></video><span class="vtag" style="right:10px;top:10px">8× speed</span></div>
-        <figcaption><b>Taught without</b><span>Input: cameras, joints</span><strong class="no">A chip is crushed</strong></figcaption>
+        <div class="demo-vid"><video src="assets/clips/tri_chip_off.mp4" muted playsinline preload="metadata" aria-label="Head camera, potato chips, policy trained without feedback: a chip is crushed"></video><span class="vtag" style="right:10px;top:10px">8× speed</span></div>
+        <figcaption><b>Feedback-off policy</b><span>Inputs: cameras, joints</span><strong class="no">Chip fractured</strong></figcaption>
       </figure>
       <figure>
-        <div class="demo-vid"><video src="assets/clips/tri_chip_offc.mp4" muted playsinline preload="metadata" aria-label="Head camera, potato chips, policy taught without, sees currents: a chip is crushed"></video><span class="vtag" style="right:10px;top:10px">8× speed</span></div>
-        <figcaption><b>Taught without, sees currents</b><span>Input: cameras, joints, motor currents</span><strong class="no">A chip is crushed</strong></figcaption>
+        <div class="demo-vid"><video src="assets/clips/tri_chip_offc.mp4" muted playsinline preload="metadata" aria-label="Head camera, potato chips, policy trained without feedback with current inputs: a chip is crushed"></video><span class="vtag" style="right:10px;top:10px">8× speed</span></div>
+        <figcaption><b>Feedback-off + currents</b><span>Inputs: cameras, joints, currents</span><strong class="no">Chip fractured</strong></figcaption>
       </figure>
     </div>
     <div class="trio two" data-film>
       <figure>
-        <div class="demo-vid"><video src="assets/clips/close_on.mp4" muted playsinline preload="metadata" aria-label="Wrist camera, slow motion: the fingertips of the policy taught with feedback hold a potato chip, which stays whole"></video><span class="vtag" style="left:10px;top:10px">Wrist camera</span><span class="vtag" style="right:10px;top:10px">0.4× speed</span></div>
-        <figcaption><b>Taught with feedback</b><strong class="ok">The chip stays whole</strong></figcaption>
+        <div class="demo-vid"><video src="assets/clips/close_on.mp4" muted playsinline preload="metadata" aria-label="Wrist camera, slow motion: the fingertips of the policy trained with feedback hold a potato chip intact"></video><span class="vtag" style="left:10px;top:10px">Wrist camera</span><span class="vtag" style="right:10px;top:10px">0.4× speed</span></div>
+        <figcaption><b>Feedback-on policy</b><strong class="ok">Chip remains intact</strong></figcaption>
       </figure>
       <figure>
-        <div class="demo-vid"><video src="assets/clips/close_off.mp4" muted playsinline preload="metadata" aria-label="Wrist camera, slow motion: the fingertips of the policy taught without feedback, which sees motor currents, close on a potato chip and break it"></video><span class="vtag" style="left:10px;top:10px">Wrist camera</span><span class="vtag" style="right:10px;top:10px">0.4× speed</span></div>
-        <figcaption><b>Taught without, sees currents</b><strong class="no">The chip breaks</strong></figcaption>
+        <div class="demo-vid"><video src="assets/clips/close_off.mp4" muted playsinline preload="metadata" aria-label="Wrist camera, slow motion: the fingertips of the policy trained without feedback with current inputs crush a potato chip"></video><span class="vtag" style="left:10px;top:10px">Wrist camera</span><span class="vtag" style="right:10px;top:10px">0.4× speed</span></div>
+        <figcaption><b>Feedback-off + currents</b><strong class="no">Chip fractures</strong></figcaption>
       </figure>
     </div>
     <div class="player" data-runs="chips"></div>
 
-    <div class="demo-head" id="rollouts">
+    <div class="demo-head task-sep" id="rollouts">
       <div>
-        <p class="doer robot">Autonomous · no operator</p>
-        <h3>Blueberries: the policy trained with feedback grips lighter</h3>
-        <p>The same three policies, trained on the blueberry demonstrations. Each ran the arm and the hand on its own 20 times.</p>
+        <p class="doer robot">Autonomous · visuomotor policy</p>
+        <h3>Blueberries: Lighter Grip and Higher Completion</h3>
+        <p>The same three π0.5 policy configurations trained on the blueberry demonstrations, evaluated over 20 autonomous trials each.</p>
       </div>
     </div>
     <div class="kpis two">
       <div class="kpi">
-        <p class="what">Success</p>
+        <p class="what">Success rate</p>
         <p class="num">70<small>%</small><span class="vs">vs 40%</span></p>
-        <div class="cmp" style="--nw:10.4em" role="img" aria-label="Policy success on blueberries: 14 of 20 runs when trained on feedback-on demonstrations, 8 of 20 when trained on feedback-off demonstrations, 7 of 20 when that policy also sees motor currents">
+        <div class="cmp" style="--nw:9.6em" role="img" aria-label="Policy success on blueberries: 14 of 20 runs when trained on feedback-on demonstrations, 8 of 20 when trained on feedback-off demonstrations, 7 of 20 when that policy also sees motor currents">
           <div class="on"><span class="n">With feedback</span><span class="track"><i style="--v:70%"></i></span><b>14 of 20</b></div>
           <div class="off"><span class="n">Without</span><span class="track"><i style="--v:40%"></i></span><b>8 of 20</b></div>
-          <div class="off alt"><span class="n">Without, sees currents</span><span class="track"><i style="--v:35%"></i></span><b>7 of 20</b></div>
+          <div class="off alt"><span class="n">Without + current</span><span class="track"><i style="--v:35%"></i></span><b>7 of 20</b></div>
         </div>
-        <p class="say">Runs with all three berries in the bowl.</p>
+        <p class="say">Trials transferring all three blueberries into the bowl.</p>
       </div>
       <div class="kpi">
-        <p class="what">Grip current</p>
+        <p class="what">Median grip current</p>
         <p class="num">−26<small>%</small></p>
-        <div class="cmp" style="--nw:10.4em" role="img" aria-label="Policy grip current on blueberries: 94 milliamps when trained on feedback-on demonstrations, 128 when trained on feedback-off demonstrations, 129 when that policy also sees motor currents">
+        <div class="cmp" style="--nw:9.6em" role="img" aria-label="Policy grip current on blueberries: 94 milliamps when trained on feedback-on demonstrations, 128 when trained on feedback-off demonstrations, 129 when that policy also sees motor currents">
           <div class="on"><span class="n">With feedback</span><span class="track"><i style="--v:73.1%"></i></span><b>94 mA</b></div>
           <div class="off"><span class="n">Without</span><span class="track"><i style="--v:99.5%"></i></span><b>128 mA</b></div>
-          <div class="off alt"><span class="n">Without, sees currents</span><span class="track"><i style="--v:100%"></i></span><b>129 mA</b></div>
+          <div class="off alt"><span class="n">Without + current</span><span class="track"><i style="--v:100%"></i></span><b>129 mA</b></div>
         </div>
-        <p class="say">First against second policy, over the pinches that held a berry in finished runs, p &lt; 0.001. The demonstrations they learned from: 103 and 150 mA.</p>
+        <p class="say">Feedback-on vs. feedback-off policy across berry-holding pinches in completed rollouts (p &lt; 0.001). Training demonstration medians: 103 and 150 mA.</p>
       </div>
     </div>
     <div class="trio" data-film>
       <figure>
-        <div class="demo-vid"><video src="assets/clips/tri_bb_on.mp4" muted playsinline preload="metadata" aria-label="Head camera, blueberries, policy taught with feedback: all three berries in the bowl"></video><span class="vtag" style="right:10px;top:10px">12× speed</span></div>
-        <figcaption><b>Taught with feedback</b><span>Input: cameras, joints, motor currents</span><strong class="ok">All three berries in the bowl</strong></figcaption>
+        <div class="demo-vid"><video src="assets/clips/tri_bb_on.mp4" muted playsinline preload="metadata" aria-label="Head camera, blueberries, policy trained with feedback: all three berries placed in bowl"></video><span class="vtag" style="right:10px;top:10px">12× speed</span></div>
+        <figcaption><b>Feedback-on policy</b><span>Inputs: cameras, joints, currents</span><strong class="ok">All three berries placed</strong></figcaption>
       </figure>
       <figure>
-        <div class="demo-vid"><video src="assets/clips/tri_bb_off.mp4" muted playsinline preload="metadata" aria-label="Head camera, blueberries, policy taught without: berries left on the table"></video><span class="vtag" style="right:10px;top:10px">12× speed</span></div>
-        <figcaption><b>Taught without</b><span>Input: cameras, joints</span><strong class="no">Berries left on the table</strong></figcaption>
+        <div class="demo-vid"><video src="assets/clips/tri_bb_off.mp4" muted playsinline preload="metadata" aria-label="Head camera, blueberries, policy trained without feedback: incomplete transfer"></video><span class="vtag" style="right:10px;top:10px">12× speed</span></div>
+        <figcaption><b>Feedback-off policy</b><span>Inputs: cameras, joints</span><strong class="no">Incomplete transfer</strong></figcaption>
       </figure>
       <figure>
-        <div class="demo-vid"><video src="assets/clips/tri_bb_offc.mp4" muted playsinline preload="metadata" aria-label="Head camera, blueberries, policy taught without, sees currents: a berry is crushed"></video><span class="vtag" style="right:10px;top:10px">12× speed</span></div>
-        <figcaption><b>Taught without, sees currents</b><span>Input: cameras, joints, motor currents</span><strong class="no">A berry is crushed</strong></figcaption>
+        <div class="demo-vid"><video src="assets/clips/tri_bb_offc.mp4" muted playsinline preload="metadata" aria-label="Head camera, blueberries, policy trained without feedback with current inputs: a berry is crushed"></video><span class="vtag" style="right:10px;top:10px">12× speed</span></div>
+        <figcaption><b>Feedback-off + currents</b><span>Inputs: cameras, joints, currents</span><strong class="no">Berry crushed</strong></figcaption>
       </figure>
     </div>
     <div class="player" data-runs="clean retry"></div>
     <figure class="avg" id="polFig">
-      <h4 class="fig-title">Hand current through a pinch: the demonstrations, then the policies</h4>
+      <h4 class="fig-title">Grip Current Transfer: Demonstrations to Autonomous Policies</h4>
       <div class="legend" aria-hidden="true">
-        <span><i style="background:var(--hand)"></i>feedback-on data</span>
-        <span><i style="background:var(--off)"></i>feedback-off data</span>
-        <span><i class="ci"></i>95% interval</span>
+        <span><i style="background:var(--hand)"></i>Feedback-on</span>
+        <span><i style="background:var(--off)"></i>Feedback-off</span>
+        <span><i class="ci"></i>95% CI</span>
       </div>
       <div class="avg-plot pol-curve" id="polCurve" role="img" aria-label="Mean hand current around a pinch that held a berry, two panels. Demonstrations: feedback off climbs to about 172 mA, feedback on to about 115 mA. Policies: trained on feedback-off demonstrations about 155 mA, trained on feedback-on demonstrations about 115 mA."></div>
       <div class="tip" id="polCurveTip" hidden></div>
       <div class="legend" aria-hidden="true" style="margin-top:22px">
-        <span><i class="dot" style="opacity:.55"></i>one demonstration</span>
-        <span><i class="dot"></i>one finished policy run</span>
-        <span><i class="tick"></i>median</span>
-        <span><i class="floor"></i>sensor noise, hand open</span>
+        <span><i class="dot" style="opacity:.55"></i>Demonstration</span>
+        <span><i class="dot"></i>Completed policy rollout</span>
+        <span><i class="tick"></i>Median</span>
+        <span><i class="floor"></i>Open-hand noise floor</span>
       </div>
-      <div class="pol-plot" id="polPlot" role="img" aria-label="Grip current per demonstration and per finished run. Feedback-on demonstrations: median 103 mA. Feedback-off demonstrations: median 150 mA. Policy trained on feedback-on demonstrations, 14 finished runs: median 94 mA. Policy trained on feedback-off demonstrations, 8 finished runs: median 128 mA."><p class="loadmsg" id="polLoad">loading runs</p></div>
+      <div class="pol-plot" id="polPlot" role="img" aria-label="Grip current per demonstration and per finished run. Feedback-on demonstrations: median 103 mA. Feedback-off demonstrations: median 150 mA. Policy trained on feedback-on demonstrations, 14 finished runs: median 94 mA. Policy trained on feedback-off demonstrations, 8 finished runs: median 128 mA."><p class="loadmsg" id="polLoad">Loading runs</p></div>
       <div class="tip" id="polTip" hidden></div>
-      <figcaption class="proc">Top: mean hand current around the pinches that held a berry, aligned at the moment the middle finger closes; bands are 95% intervals. Bottom: one dot per demonstration or finished run.</figcaption>
-      <details class="avg-table" hidden><summary>Show the runs</summary><div class="tablebox" id="polTable"></div></details>
+      <figcaption class="proc">Top: pinch-aligned mean hand current for berry-holding pinches (95% CI). Bottom: per-episode grip current distribution across demonstrations and completed rollouts.</figcaption>
+      <details class="avg-table" hidden><summary>View run table</summary><div class="tablebox" id="polTable"></div></details>
     </figure>
 
-    <div class="demo-head" id="wujiPolicy">
+    <div class="demo-head task-sep" id="wujiPolicy">
       <div>
-        <p class="doer robot">Autonomous · no operator</p>
-        <h3>The same glove on a different hand: Wuji Hand 2</h3>
-        <p>The glove also drives Wuji Hand 2, a commercial hand with 20 joints and its own finger proportions. Only the mapping of the glove's angles changes; the force feedback works at the fingertips as before. One π0.5 policy was trained on 70 potato-chip demonstrations recorded this way and one on 70 blueberry demonstrations. Each ran on its own 20 times.</p>
+        <p class="doer robot">Autonomous · cross-hand transfer</p>
+        <h3>Cross-Embodiment Transfer to Wuji Hand 2</h3>
+        <p>FIGlove also teleoperates Wuji Hand 2, a commercial 20-DoF hand with distinct finger kinematics. Only the kinematic joint mapping changes while force feedback still operates at the fingertips. Separate π0.5 policies were trained on 70 potato-chip and 70 blueberry demonstrations and evaluated over 20 autonomous trials each.</p>
       </div>
     </div>
     <div class="kpis two">
       <div class="kpi">
-        <p class="what">Potato chips on Wuji Hand 2</p>
+        <p class="what">Potato chips (Wuji Hand 2)</p>
         <p class="num">55<small>%</small></p>
         <div class="cmp" style="--nw:8.6em" role="img" aria-label="Policy success on chips: 11 of 20 runs on Wuji Hand 2, 15 of 20 on our hand, both trained on feedback-on demonstrations">
           <div class="on"><span class="n">Wuji Hand 2</span><span class="track"><i style="--v:55%"></i></span><b>11 of 20</b></div>
           <div class="on ref"><span class="n">Our hand</span><span class="track"><i style="--v:75%"></i></span><b>15 of 20</b></div>
         </div>
-        <p class="say">Runs with both chips in the bowl. Both policies learned from feedback-on demonstrations recorded with the same glove.</p>
+        <p class="say">Trials placing both chips in the bowl, using feedback-on demonstrations collected with FIGlove.</p>
       </div>
       <div class="kpi">
-        <p class="what">Blueberries on Wuji Hand 2</p>
+        <p class="what">Blueberries (Wuji Hand 2)</p>
         <p class="num">50<small>%</small></p>
         <div class="cmp" style="--nw:8.6em" role="img" aria-label="Policy success on blueberries: 10 of 20 runs on Wuji Hand 2, 14 of 20 on our hand, both trained on feedback-on demonstrations">
           <div class="on"><span class="n">Wuji Hand 2</span><span class="track"><i style="--v:50%"></i></span><b>10 of 20</b></div>
           <div class="on ref"><span class="n">Our hand</span><span class="track"><i style="--v:70%"></i></span><b>14 of 20</b></div>
         </div>
-        <p class="say">Runs with all three berries in the bowl.</p>
+        <p class="say">Trials placing all three blueberries in the bowl.</p>
       </div>
     </div>
     <div class="player" data-runs="wuji wujiBerry"></div>
 
-    <div class="demo-head" id="bulbPolicy">
+    <div class="demo-head task-sep" id="bulbPolicy">
       <div>
-        <p class="doer robot">Autonomous · no operator</p>
-        <h3>Light bulb: twist it in, then pull the switch</h3>
-        <p>A π0.5 policy trained on the light-bulb demonstrations, with the hand's motor currents as input. It ran the arm and the hand on its own 20 times.</p>
+        <p class="doer robot">Autonomous · visuomotor policy</p>
+        <h3>Light Bulb: In-Hand Screwing and Switch Pull</h3>
+        <p>A π0.5 policy trained on the 70 force-feedback light-bulb demonstrations with hand motor currents as input, evaluated over 20 autonomous rollouts.</p>
       </div>
     </div>
     <div class="player" data-runs="bulb">
       <div class="run-extra stat">
-        <p class="what">Lamp lit</p>
+        <p class="what">Lamp illuminated</p>
         <p class="num">80<small>%</small></p>
         <div class="cmp" style="--nw:8.6em" role="img" aria-label="Light bulb policy: the bulb was screwed in in 19 of 20 runs and the lamp was lit in 16 of 20 runs">
-          <div class="on ref"><span class="n">Bulb screwed in</span><span class="track"><i style="--v:95%"></i></span><b>19 of 20</b></div>
-          <div class="on"><span class="n">Lamp lit</span><span class="track"><i style="--v:80%"></i></span><b>16 of 20</b></div>
+          <div class="on ref"><span class="n">Bulb seated</span><span class="track"><i style="--v:95%"></i></span><b>19 of 20</b></div>
+          <div class="on"><span class="n">Lamp illuminated</span><span class="track"><i style="--v:80%"></i></span><b>16 of 20</b></div>
         </div>
       </div>
     </div>
 
-    <div class="demo-head" id="bulbTwin">
+    <div class="demo-head task-sep" id="bulbTwin">
       <div>
-        <p class="doer sim">Simulation · a language-model agent, no training</p>
-        <h3>The same task in a digital twin</h3>
-        <p>A simulated copy of the arm, the hand, the lamp and its switch. A vision-language model drives the hand by choosing each pinch, roll and pull. No policy is trained and no demonstration is replayed; the model only looks up numbers measured in the demonstrations, such as where the fingers pinched and how far they rolled.</p>
+        <p class="doer sim">Simulation · training-free VLM agent</p>
+        <h3>Training-Free Execution in a Digital Twin</h3>
+        <p>In a simulated replica of the arm, hand, and lamp, a vision-language model sequences each pinch, roll, and pull using geometric parameters extracted from the demonstrations (grasp locations and roll amplitudes), without policy training or trajectory replay.</p>
       </div>
     </div>
     <figure class="run" data-film>
@@ -1164,9 +1161,9 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
           <span class="vtag" style="left:12px;top:12px">Simulation</span><span class="vtag" style="right:12px;top:12px">2× speed</span></div>
       </div>
       <figcaption class="run-cap stat">
-        <p class="what">Lamp lit, in simulation</p>
+        <p class="what">Lamp illuminated (simulation)</p>
         <p class="num">20<small> of 20</small></p>
-        <p>Each run has its own friction, thread resistance and starting angle of the bulb. The median run takes 18.5 twists.</p>
+        <p>Evaluated under randomized friction, thread resistance, and initial bulb angle (median 18.5 twists per rollout).</p>
       </figcaption>
     </figure>
   </div>
@@ -1174,7 +1171,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
 
 </main>
 
-<footer><div class="wrap"><span>FIGlove</span><span>3D: CAD export driven by logged joint angles</span></div></footer>
+<footer><div class="wrap"><span>FIGlove</span><span>Interactive 3D CAD driven by recorded joint trajectories</span></div></footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
 <script>
@@ -1182,15 +1179,28 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
 "use strict";
 const $ = (s, el = document) => el.querySelector(s);
 const DEG = Math.PI / 180;
-const TZ = (s) => (window.MGZH ? window.MGZH.t(s) : s);    // text drawn on a canvas; the review copy swaps in Chinese, the public page has no MGZH
+const TZ = (s) => (window.MGZH ? window.MGZH.t(s) : s);
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 const ease = (x) => x * x * (3 - 2 * x);
 
+/* ---------- navigation scroll-spy ---------- */
+(() => {
+  const navLinks = [...document.querySelectorAll(".nav nav a")];
+  const secs = navLinks.map((a) => document.querySelector(a.getAttribute("href"))).filter(Boolean);
+  if (!secs.length) return;
+  const setAct = (id) => navLinks.forEach((a) => a.classList.toggle("active", a.getAttribute("href") === "#" + id));
+  const spy = new IntersectionObserver((es) => {
+    const vis = es.filter((e) => e.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+    if (vis.length) setAct(vis[0].target.id);
+  }, { rootMargin: "-18% 0px -68% 0px", threshold: [0, 0.15, 0.4] });
+  secs.forEach((s) => spy.observe(s));
+})();
+
 /* ---------- small static charts (SVG, drawn from tokens so they follow the theme) ---------- */
 function bars(svg, rows, max, opts = {}) {
-  const W = 520, L = 150, R = 64, rowH = 34, top = 8;
+  const W = 520, L = 166, R = 64, rowH = 34, top = 8;
   const x = (v) => L + (W - L - R) * v / max;
   let s = "";
   (opts.ticks || []).forEach((t) => { s += `<line x1="${x(t)}" y1="${top}" x2="${x(t)}" y2="${top + rows.length * rowH}" stroke="var(--line)" stroke-width="1"/><text class="ax" x="${x(t)}" y="${top + rows.length * rowH + 16}" text-anchor="middle">${t}</text>`; });
@@ -1208,13 +1218,12 @@ function bars(svg, rows, max, opts = {}) {
   svg.innerHTML = s;
 }
 bars($("#tipPlot"), [
-  { label: "Joint by joint", v: 0.05, text: "0.05 N", color: "var(--muted)" },
-  { label: "From the fingertip", v: 0.84, text: "0.84 N", color: "var(--glove)" },
+  { label: "Joint-space mapping", v: 0.05, text: "0.05 N", color: "var(--muted)" },
+  { label: "Fingertip-space mapping", v: 0.84, text: "0.84 N", color: "var(--glove)" },
 ], 1, { ticks: [0, 0.25, 0.5, 0.75, 1] });
 
 /* ---------- videos ---------- */
 const ICON = { pause: '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 1h3.6v12H2zM8.4 1H12v12H8.4z"/></svg>', play: '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1l10 6-10 6z"/></svg>' };
-/* a film = one figure or a row of clips that start together, play while on screen and start again together when the last one ends */
 document.querySelectorAll("[data-film]").forEach((box) => {
   const vs = [...box.querySelectorAll("video")], last = vs[vs.length - 1].parentElement, b = document.createElement("button");
   let want = !reduced, visible = false;
@@ -1229,7 +1238,7 @@ document.querySelectorAll("[data-film]").forEach((box) => {
   sync();
 });
 
-/* ---------- one recorded pinch, drawn as it happens. Data: assets/pinch.json (tools/web_clips.py pinch) ---------- */
+/* ---------- recorded pinch transition plot (assets/pinch.json) ---------- */
 fetch("assets/pinch.json").then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((P) => {
   const box = $("#pinchPlot"), btn = $("#pinchBtn"), say = $("#pinchSay"), SLOW = 4, T1 = 2.38, HOLD = 1.2;
   const n = P.t.filter((t) => t <= T1).length, t = P.t.slice(0, n);
@@ -1238,10 +1247,10 @@ fetch("assets/pinch.json").then((r) => { if (!r.ok) throw new Error(r.status); r
   const tc = t[P.gate.findIndex((g) => g > 0.3)], lk = t.filter((_, i) => P.gw[i] > 0.5), t0 = lk[0], t1 = lk[lk.length - 1];
   const wall = P.d_wall[P.gw.findIndex((g) => g > 0.5) + 2];
   const PH = [
-    { a: 0, b: tc, name: "Moving freely", say: "Nothing is touched. The robot hand follows, and the glove feels light." },
-    { a: tc, b: t0, name: "Touching", fill: "var(--glove)", say: "The fingertips meet the object. The hand's current jumps, and the glove pushes your fingers back." },
-    { a: t0, b: t1, name: "Holding", fill: "var(--loop)", say: "Both fingertips are on the object. The glove holds the distance between yours, and the hand's current settles. Rolling and twisting stay free." },
-    { a: t1, b: T1, name: "Letting go", say: "You open your fingers past the wall, and the glove lets go." },
+    { a: 0, b: tc, name: "Free motion", say: "Free space: the follower hand tracks leader angles while the glove maintains minimal resistance." },
+    { a: tc, b: t0, name: "Contact", fill: "var(--glove)", say: "Initial contact: hand motor current rises as the fingertips meet the object, and the glove renders opposing force." },
+    { a: t0, b: t1, name: "Grasp hold", fill: "var(--loop)", say: "Two-finger grasp: the glove locks the inter-fingertip distance while leaving rolling and twisting free, and hand current stabilizes." },
+    { a: t1, b: T1, name: "Release", say: "Release: opening the fingers past the constraint disengages the hold." },
   ];
   let W = 0, x = null, want = !reduced, visible = false, raf = 0, q = reduced ? T1 : 0, last = 0, now = -1;
   const A = { y0: 30, h: 130, lo: 30, hi: 110, ticks: [50, 100] }, B = { y0: 224, h: 110, lo: 0, hi: 500, ticks: [0, 200, 400] };
@@ -1266,9 +1275,9 @@ fetch("assets/pinch.json").then((r) => { if (!r.ok) throw new Error(r.status); r
     s += `<g opacity=".16">${all}</g><g clip-path="url(#pcl)">${all}</g>`;
     s += `<path id="pHead" d="M0,${A.y0 - 6}V${A.y0 + A.h}M0,${B.y0 - 6}V${B.y0 + B.h}" stroke="var(--ink)" stroke-width="1.5"/>`;
     for (let v = 0; v <= 2; v += 0.5) s += `<text class="ax" x="${x(v)}" y="${B.y0 + B.h + 18}" text-anchor="middle">${v}${v === 2 ? " s" : ""}</text>`;
-    s += `<g id="pLeg"><text class="lg t" y="${B.y0 - 21}">${TZ("Motor current")}</text>${[["glove", "--cg"], ["robot hand", "--ch"]].map(([n, c]) => `<line y1="${B.y0 - 26}" y2="${B.y0 - 26}" stroke="var(${c})" stroke-width="3" stroke-linecap="round"/><text class="lg" y="${B.y0 - 21}">${TZ(n)}</text>`).join("")}</g>`;
+    s += `<g id="pLeg"><text class="lg t" y="${B.y0 - 21}">${TZ("Motor current")}</text>${[["Glove", "--cg"], ["Robot hand", "--ch"]].map(([n, c]) => `<line y1="${B.y0 - 26}" y2="${B.y0 - 26}" stroke="var(${c})" stroke-width="3" stroke-linecap="round"/><text class="lg" y="${B.y0 - 21}">${TZ(n)}</text>`).join("")}</g>`;
     box.innerHTML = `<svg viewBox="0 0 ${W} 358" height="358" xmlns="http://www.w3.org/2000/svg">${s}</svg>`;
-    const leg = box.querySelector("#pLeg"), gap = narrow ? 14 : 22;         // legend of the lower plot: laid out from the measured text widths (they differ between English and Chinese)
+    const leg = box.querySelector("#pLeg"), gap = narrow ? 14 : 22;
     let lx = 0;
     [...leg.children].forEach((e) => {
       if (e.tagName === "line") { lx += gap; e.setAttribute("x1", lx); e.setAttribute("x2", lx + 18); lx += 26; }
@@ -1302,18 +1311,18 @@ const JOINT_LABEL = { thumb_cmc_abd_motor: "CMC abduction", thumb_cmc_flex_motor
   mid_mcp_motor: "MCP flexion", mid_mcp_abd_motor: "MCP abduction", mid_pip_motor: "PIP flexion",
   ring_mcp_flex_motor: "MCP flexion", ring_mcp_abd_motor: "MCP abduction", ring_pip_motor: "PIP flexion" };
 const FINGER_LABEL = { thumb: "Thumb", index: "Index", mid: "Middle", ring: "Ring" };
-const ANATOMICAL = { thumb_ip_motor: "thumb_ip", index_pip_motor: "index_pip", mid_pip_motor: "mid_pip", ring_pip_motor: "ring_pip" };   // glove: the joint the motor drives through a rod
+const ANATOMICAL = { thumb_ip_motor: "thumb_ip", index_pip_motor: "index_pip", mid_pip_motor: "mid_pip", ring_pip_motor: "ring_pip" };
 const DOF_COL = ["#ff5a5f", "#19b8a6", "#9b7bff", "#4b8dff"];
 const MODULE_TEXT = {
-  mid_mcp: { h: "A knuckle with neighbours on both sides", p: ["The index and ring fingers leave no room for a motor on the middle finger's MCP axis. A double parallelogram, one on each side of the finger, lets the servo sit 35 mm away and still turns the finger about a virtual axis through the operator's knuckle.", "Abduction rides on the output of that linkage, so the two motions stay independent. The robot hand puts a servo directly on the same axis."],
-    facts: [["Servo to virtual axis", "35 mm"], ["Linkage", "double parallelogram, both sides"]] },
-  thumb: { h: "A thumb base that swings like a ball joint", p: ["Two servos at the base turn the thumb about two axes 75° apart. Together they carry the thumb across the palm and toward each finger the way the saddle joint at the base of a human thumb does. MCP and IP add flexion, four joints in all.", "The IP joint is turned through a crank and rod, not by a servo on its axis."],
-    facts: [["Joints", "4"], ["Angle between the two base axes", "75°"]] },
-  index_mcp: { h: "Two axes that cross at the knuckle", p: ["The flexion and abduction axes meet at right angles at the index knuckle, a compact universal joint. The flexion motor sits on the thumb side of the finger, where no neighbour is in the way.", "Further out, the PIP is turned by a crank-and-rod four-bar so its servo rides on the finger without thickening the joint."],
-    facts: [["Motor, beside the finger", "14.7 mm"], ["Angle between the two axes", "90°"]] },
+  mid_mcp: { h: "Remote Center of Motion for the Middle MCP", p: ["Adjacent index and ring fingers leave no lateral clearance at the middle MCP joint. Symmetric dual double-parallelogram linkages offset the servo 35 mm dorsally while constraining flexion about a virtual axis through the operator's knuckle.", "Abduction mounts at the linkage output, decoupling the two degrees of freedom. On the robot hand, a direct-drive servo sits directly on the same axis."],
+    facts: [["Servo-to-axis offset", "35 mm"], ["Linkage", "Dual double-parallelogram"]] },
+  thumb: { h: "4-DoF Saddle-Like Thumb Base", p: ["Two base servos intersect at 75° to emulate the human carpometacarpal (CMC) saddle joint, sweeping the thumb across the palm toward each opposing finger. MCP and IP flexion complete the four-joint chain.", "The IP joint is actuated remotely through a crank-and-rod four-bar linkage."],
+    facts: [["Actuated joints", "4"], ["Base axis angle", "75°"]] },
+  index_mcp: { h: "Compact Orthogonal Knuckle Joint", p: ["Flexion and abduction axes intersect orthogonally at the index knuckle to form a compact universal joint, with the flexion actuator positioned on the radial (thumb) side where clearance is unobstructed.", "Distally, a crank-and-rod four-bar mechanism drives the PIP joint while keeping the profile slender."],
+    facts: [["Lateral motor offset", "14.7 mm"], ["Inter-axis angle", "90°"]] },
 };
 
-/* ---------- joint map UI is built before the model loads, so the page reads complete at rest ---------- */
+/* ---------- joint map UI ---------- */
 const state = { joint: 7, mod: "mid_mcp", explodeUser: false, explode: 0.6, motion: false, playing: true, rt: 0 };
 function mechText(H) {
   const t = MODULE_TEXT[state.mod];
@@ -1336,12 +1345,12 @@ const ALL = [].concat(ORDER.thumb, ORDER.index, ORDER.mid, ORDER.ring);
 let HDR = null;
 function readout() {
   const j = ALL[state.joint], f = Object.keys(ORDER).find((k) => ORDER[k].includes(j));
-  let s = `<strong>${FINGER_LABEL[f]} · ${JOINT_LABEL[j]}</strong> is servo ${state.joint + 1} on both devices. `;
+  let s = `<strong>${FINGER_LABEL[f]} · ${JOINT_LABEL[j]}</strong> (Servo ${state.joint + 1} on both devices). `;
   if (HDR) {
     const off = HDR.axis_offset_mm[state.joint];
-    s += off < 0.01 ? "In CAD the hand's axis lies exactly on the glove's." : `In CAD the hand's axis is parallel to the glove's and ${off.toFixed(off < 0.1 ? 2 : 1)} mm from it.`;
-    if (j === "mid_mcp_motor") s += " On the glove this is a virtual axis made by a linkage; no part sits on it.";
-    else if (ANATOMICAL[j]) s += " On the glove the servo turns it through a crank and rod.";
+    s += off < 0.01 ? "Coincident axis in CAD." : `Parallel in CAD with ${off.toFixed(off < 0.1 ? 2 : 1)} mm offset.`;
+    if (j === "mid_mcp_motor") s += " Driven via a virtual linkage axis on the glove.";
+    else if (ANATOMICAL[j]) s += " Driven via a crank-and-rod linkage on the glove.";
   }
   $("#jointReadout").innerHTML = s;
 }
@@ -1593,23 +1602,23 @@ function makeEnv(renderer) {                          // a small light studio: b
   V.replay = makeView("#cvReplay", Object.assign({}, wholeView, { th: -2.5, ph: 0.3, spin: 0,
     apply() { const f = state.rt * rp.fps; both(frameOf(rp, "qL", f), frameOf(rp, "qB", f), this.th); glove.showAxes(); hand.showAxes(); }, animated: true }));
 
-  /* clips and the traces under the replay */
+  /* clips and traces under the replay */
   const CLIP_TEXT = {
-    twist_index: ["Twist · index", "Thumb and index finger pinch an object and twist it, four times."],
-    twist_mid: ["Twist · middle", "The same twist with the middle finger, five times."],
-    twist_ring: ["Twist · ring", "The same twist with the ring finger, five times."],
-    pen_ring: ["Roll a pen · ring", "A pen rolled back and forth between the thumb and the ring finger."],
-    squeeze_mid: ["Squeeze harder · middle", "Thumb and middle finger hold an object lightly, then squeeze. Three holds."],
-    free: ["Free motion", "The hand opens and closes with nothing in it. No lock engages."],
+    twist_index: ["Twist · index", "Four thumb–index in-hand twist cycles."],
+    twist_mid: ["Twist · middle", "Five thumb–middle in-hand twist cycles."],
+    twist_ring: ["Twist · ring", "Five thumb–ring in-hand twist cycles."],
+    pen_ring: ["Pen roll · ring", "Bidirectional rolling of a pen between thumb and ring finger."],
+    squeeze_mid: ["Force modulation · middle", "Three thumb–middle holds transitioning from light contact to firm squeezing."],
+    free: ["Free motion", "Unconstrained opening and closing in free space with no false grasp locks."],
   };
   const tabs = $("#clipTabs");
   tabs.innerHTML = CLIPS.map((c, i) => `<button class="tab" role="tab" data-clip="${i}" aria-selected="${i === 0}">${(CLIP_TEXT[c.key] || [c.key])[0]}</button>`).join("");
   function setClip(i) {
     rp = CLIPS[i]; state.rt = 0; state.dur = rp.n / rp.fps;
-    const nice = (arr) => [100, 150, 200, 300, 400, 500, 600, 800, 1000, 1200, 1500, 2000].find((m) => m >= Math.max(...arr)) || 2500;      // each lane's axis ends at the first round value above its own peak
+    const nice = (arr) => [100, 150, 200, 300, 400, 500, 600, 800, 1000, 1200, 1500, 2000].find((m) => m >= Math.max(...arr)) || 2500;
     rp.maxA = rp.maxA || nice(rp.iA); rp.maxB = rp.maxB || nice(rp.iB);
     tabs.querySelectorAll(".tab").forEach((t, k) => t.setAttribute("aria-selected", k === i));
-    $("#clipNote").textContent = (CLIP_TEXT[rp.key] || ["", ""])[1] + " Recorded at " + rp.t0.toFixed(0) + "–" + (rp.t0 + rp.n / rp.fps).toFixed(0) + " s of the session.";
+    $("#clipNote").textContent = (CLIP_TEXT[rp.key] || ["", ""])[1] + " Segment: " + rp.t0.toFixed(0) + "–" + (rp.t0 + rp.n / rp.fps).toFixed(0) + " s.";
     markDirty();
   }
   tabs.addEventListener("click", (e) => { const b = e.target.closest(".tab"); if (b) setClip(+b.dataset.clip); });
@@ -1664,8 +1673,7 @@ function makeEnv(renderer) {                          // a small light studio: b
 </script>
 
 <script>
-/* Demonstrations: pinch-aligned mean currents (SVG) and one clip per group with traces synced to the video (canvas).
-   Data: assets/demos.json + assets/clips/, written by tools/web_demos.py. Independent of the 3D code above. */
+/* Demonstrations and policy plots: pinch-aligned mean currents (SVG) and synchronized video players (assets/demos.json, assets/clips/). */
 (() => {
 "use strict";
 const $ = (s) => document.querySelector(s);
@@ -1674,14 +1682,14 @@ const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const nice = (v, step) => Math.ceil(v / step) * step;
 const TZ = (s) => (window.MGZH ? window.MGZH.t(s) : s);
 const sgn = (v, d = 0) => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(d);
-const GROUPS = [{ g: "A", name: "feedback on", dash: "" }, { g: "B", name: "feedback off", dash: "6 5" }];
+const GROUPS = [{ g: "A", name: "Feedback on", dash: "" }, { g: "B", name: "Feedback off", dash: "6 5" }];
 const LANES = [
-  { key: "glove", word: "Glove", title: "Glove · what the operator feels", col: "--glove", step: 25 },
-  { key: "hand", word: "Hand", title: "Hand · how hard it grips", col: "--hand", step: 50 },
+  { key: "glove", word: "Glove", title: "Glove · feedback current", col: "--glove", step: 25 },
+  { key: "hand", word: "Hand", title: "Robot hand · grip current", col: "--hand", step: 50 },
 ];
-const AVG_LANES = [          // the averaged plots: the result first and taller (how hard the hand grips), then what the operator feels
-  { key: "hand", word: "Hand", title: "Robot hand · how hard it grips", short: "Robot hand · grip", col: "--hand", step: 50, h: 1.3 },
-  { key: "glove", word: "Glove", title: "Glove · how hard it pushes back on the operator's fingers", short: "Glove · push-back", col: "--glove", step: 25, h: 0.8 },
+const AVG_LANES = [
+  { key: "hand", word: "Hand", title: "Robot hand · grip current", short: "Robot hand · grip", col: "--hand", step: 50, h: 1.3 },
+  { key: "glove", word: "Glove", title: "Glove · feedback current", short: "Glove · feedback", col: "--glove", step: 25, h: 0.8 },
 ];
 const colOf = (ln, G) => (G.g === "A" ? `var(${ln.col})` : "var(--off)");
 let D = null;
@@ -1717,40 +1725,38 @@ fetch("assets/demos.json").then((r) => { if (!r.ok) throw new Error(r.status); r
     .forEach(([k, m]) => { const e = $(k); if (e) e.textContent = m; });
 });
 
-/* one player per task: tabs (if it has more than one clip), the video, the hand current under it with a playhead synced to the video.
-   <div class="player" data-runs="key key">; its .run-extra child, if any, goes to the top of the caption.
-   Data: assets/clips/*.json, written by tools/web_demos.py --run-clip and tools/web_clips.py. r0 = the second of the run at which the video starts. */
+/* Synchronized rollout video and current trace player (assets/clips/*.json). */
 {
   const PHONE = ["Side view", "Wrist camera"], HEADCAM = ["Head camera", "Wrist camera"];
-  const UNCUT = "Uncut. Under the video: the motor current of the hand's thumb and the finger it pinches with, added up.";
+  const UNCUT = "Continuous rollout with summed motor current of the thumb and active opposing finger below.";
   const RUNS = {
-    chips: { json: "assets/clips/phone_chip_a70.json", h: "Two potato chips, thumb and ring finger", tags: PHONE, view: "phone", small: UNCUT,
+    chips: { json: "assets/clips/phone_chip_a70.json", h: "Autonomous Rollout: Two Potato Chips", tags: PHONE, view: "phone", small: UNCUT,
       aria: "The robot arm and hand pick two potato chips into a bowl on their own, filmed from beside the table, wrist camera inset, four times real speed",
-      p: "The policy trained with feedback, on one run. Each chip goes in on the first pinch." },
-    clean: { json: "assets/clips/run_a70.json", tab: "A clean run", h: "Three blueberries, no operator", tags: HEADCAM, small: UNCUT,
+      p: "Feedback-on π0.5 policy placing both chips into the bowl on the first pinch each." },
+    clean: { json: "assets/clips/run_a70.json", tab: "Clean rollout", h: "Autonomous Rollout: Three Blueberries", tags: HEADCAM, small: UNCUT,
       aria: "Head camera view of the robot arm and hand picking blueberries into a bowl on their own, wrist camera inset, four times real speed",
-      p: "The policy trained with feedback, on a run in which every pinch lands." },
-    retry: { json: "assets/clips/run_a70_retry.json", tab: "A run with retries", h: "Missing, then trying again", tags: HEADCAM, small: UNCUT,
+      p: "Feedback-on π0.5 policy succeeding on every initial pinch." },
+    retry: { json: "assets/clips/run_a70_retry.json", tab: "Recovery rollout", h: "Autonomous Error Recovery", tags: HEADCAM, small: UNCUT,
       aria: "Head camera view of the robot arm and hand picking blueberries into a bowl, missing some and trying again, wrist camera inset, four times real speed",
-      p: "The same policy on another run. At the second berry it closes on nothing twice, opens and re-aims, and gets it on the third try. For the last berry it twice carries an empty hand to the bowl, comes back, and keeps looking until it has it." },
-    wuji: { json: "assets/clips/phone_chip_wuji.json", tab: "Potato chips", h: "Two potato chips on Wuji Hand 2", tags: PHONE, view: "phone", small: UNCUT,
+      p: "On a separate rollout, the same policy misses the second berry twice before re-aiming and succeeding on the third attempt, then recovers after two empty carries on the final berry." },
+    wuji: { json: "assets/clips/phone_chip_wuji.json", tab: "Potato chips", h: "Potato Chips on Wuji Hand 2", tags: PHONE, view: "phone", small: UNCUT,
       aria: "The robot arm and Wuji Hand 2 pick two potato chips into a bowl on their own, filmed from beside the table, wrist camera inset, four times real speed",
-      p: "Each chip goes in on the first pinch. Wuji's joints draw about 650 mA even with the hand open, so its curve is on a different scale from our hand's." },
-    wujiBerry: { json: "assets/clips/phone_blueberry_wuji.json", tab: "Blueberries", h: "Three blueberries on Wuji Hand 2", tags: PHONE, view: "phone", small: UNCUT,
+      p: "Both chips succeed on the first pinch. Wuji Hand 2 draws ~650 mA baseline current when open, shifting the vertical current scale relative to our hand." },
+    wujiBerry: { json: "assets/clips/phone_blueberry_wuji.json", tab: "Blueberries", h: "Blueberries on Wuji Hand 2", tags: PHONE, view: "phone", small: UNCUT,
       aria: "The robot arm and Wuji Hand 2 pick three blueberries into a bowl on their own, filmed from beside the table, wrist camera inset, four times real speed",
-      p: "The first two berries go in on the first pinch. At the third it closes on nothing four times, re-aims after each, and gets it on the fifth try." },
-    bulb: { json: "assets/clips/phone_bulb.json", h: "One run, uncut", tags: PHONE, view: "phone", legend: "bulb",
+      p: "The first two berries succeed on the initial pinch; on the third, the policy misses four times, re-aims after each attempt, and succeeds on the fifth." },
+    bulb: { json: "assets/clips/phone_bulb.json", h: "Autonomous Rollout", tags: PHONE, view: "phone", legend: "bulb",
       aria: "The robot hand twists a light bulb into its socket on its own, then pulls the chain switch and the lamp lights; filmed from beside the table, wrist camera inset, four times real speed",
-      p: "Each peak in the current is one twist. After the last one the hand moves down to the chain and pulls, and the lamp lights.",
-      small: "Under the video: the motor current of the hand's thumb and index finger, added up." },
+      p: "Each current peak corresponds to one fingertip twist. After seating the bulb, the hand moves down to pull the chain switch and illuminate the lamp.",
+      small: "Summed thumb and index-finger motor current shown below." },
     bulbDemo: { json: "assets/clips/bulb_teleop3.json", h: "", tags: ["Head camera", "Wrist", "Side"], view: "wide", legend: "bulbDemo", p: "",
       aria: "The teleoperated robot hand twists a light bulb into its socket, then pulls the chain switch and the lamp lights; head, wrist and side cameras, four times real speed",
-      facts: (j) => [["This demonstration", `${Math.round(j.dur)} s, shown at ${j.speed}×`], ["Twists", j.closures.length]] },
+      facts: (j) => [["Demonstration", `${Math.round(j.dur)} s, shown at ${j.speed}×`], ["Twists", j.closures.length]] },
   };
   const LEG = {
-    pick: '<span><i style="background:var(--ink-2);height:2px"></i>hand current</span><span><i class="k-carry"></i>carried to the bowl</span><span><i class="k-miss"></i>closed, nothing carried</span>',
-    bulb: '<span><i style="background:var(--ink-2);height:2px"></i>hand current</span>',
-    bulbDemo: '<span><i style="background:var(--ink-2);height:2px"></i>hand current</span><span><i class="k-carry"></i>one twist, glove holding</span>',
+    pick: '<span><i style="background:var(--ink-2);height:2px"></i>Hand current</span><span><i class="k-carry"></i>Carried to bowl</span><span><i class="k-miss"></i>Empty closure</span>',
+    bulb: '<span><i style="background:var(--ink-2);height:2px"></i>Hand current</span>',
+    bulbDemo: '<span><i style="background:var(--ink-2);height:2px"></i>Hand current</span><span><i class="k-carry"></i>Twist cycle (grasp hold active)</span>',
   };
   const POS = { phone: ["left:12px;top:12px", "left:1.5%;bottom:calc(30.2% + 6px)"], wide: ["left:12px;top:12px", "left:calc(66.8% + 8px);top:10px", "left:calc(66.8% + 8px);top:calc(50% + 8px)"], head: ["left:12px;top:12px", "left:1.9%;bottom:calc(35.8% + 6px)"] };
   document.querySelectorAll(".player").forEach((root) => player_(root, root.dataset.runs.split(" ")));
@@ -1900,10 +1906,10 @@ function makeAvg(o) {
         });
       }
     });
-    s += `<text class="ax" x="${x(0) + 6}" y="${lanes[0].y0 + 12}">fingers close</text>`;
+    s += `<text class="ax" x="${x(0) + 6}" y="${lanes[0].y0 + 12}">finger closure</text>`;
     const yx = lastLane.y0 + lastLane.h;
     for (let v = -1; v <= 3; v++) s += `<text class="ax" x="${x(v)}" y="${yx + 18}" text-anchor="middle">${sgn(v)}</text>`;
-    s += `<text class="ax" x="${(L + W - R) / 2}" y="${yx + 36}" text-anchor="middle">seconds from the start of the pinch</text>`;
+    s += `<text class="ax" x="${(L + W - R) / 2}" y="${yx + 36}" text-anchor="middle">Time from finger closure (s)</text>`;
     s += `<line class="aX" y1="${lanes[0].y0}" y2="${yx}" stroke="var(--ink)" stroke-width="1" visibility="hidden"/>`;
     s += `<g class="aDots" visibility="hidden">` + lanes.map((ln, i) => groups.map((G, k) => `<circle r="4.5" fill="${colOf(ln, G)}" stroke="var(--card)" stroke-width="2" data-l="${i}" data-g="${k}"/>`).join("")).join("") + `</g>`;
     s += `<rect class="aHit" x="${L}" y="${lanes[0].y0 - 24}" width="${W - L - R}" height="${yx - lanes[0].y0 + 48}" fill="transparent"/>`;
@@ -1940,10 +1946,7 @@ function makeAvg(o) {
   return { draw, table };
 }
 
-/* ---------- chips: three clips in one player. "on" = one uncut feedback-on demonstration; "break1" / "break2" = the two feedback-off
-   pinches in which a chip broke, real speed with the break itself held at 1/8 speed (every recorded frame, no interpolation).
-   The line under the video is in real time; segs map video seconds to real seconds, so the playhead slows down through the slow part.
-   Data: demos.json "chips".clip / .breaks + assets/clips/chip_{on,break1,break2}.mp4, written by tools/web_demos.py ---------- */
+/* ---------- chip clip viewer: feedback-on trial and two slow-motion fracture events (assets/demos.json, assets/clips/) ---------- */
 function chipClip() {
   const on = D.chips.clip;
   if (!on) return;
@@ -1952,15 +1955,15 @@ function chipClip() {
   (D.chips.breaks || []).forEach((b) => { C[b.key] = b; });
   const peakOn = D.chips.groups.A.peak_carried_median;
   const TXT = {
-    on: { h: "Feedback on: two chips, uncut", tags: ["Side camera", "Head", "Wrist"],
+    on: { h: "Feedback on: two intact chips", tags: ["Side camera", "Head", "Wrist"],
       aria: "Side camera close-up of the robot hand picking two potato chips off a box into a bowl, with the head and wrist cameras beside it, two times real speed",
-      p: "The large view is the side camera, level with the box top. It shows how far the fingertips are above the chip. The glove pushes back each time the fingers meet a chip, and the hand current stays low." },
-    break1: { h: "Feedback off: the chip snaps in the pinch", tags: ["Wrist camera", "Side", "Head"], chip: "snapped in two",
+      p: "The primary side view is level with the box surface to show fingertip clearance. Force feedback engages upon each contact, keeping hand grip current low throughout transport." },
+    break1: { h: "Feedback off: chip snaps during pinch", tags: ["Wrist camera", "Side", "Head"], chip: "snapped in two",
       aria: "Wrist camera close-up of the robot fingertips closing on a potato chip, which folds and snaps, in slow motion; side and head cameras beside it",
-      p: "With feedback off, the glove gives the operator nothing to feel. As the fingers close on this chip, the hand current climbs to PEAK mA and the chip folds and snaps. The hand carries both pieces to the bowl." },
-    break2: { h: "Feedback off: the chip shatters on the box", tags: ["Wrist camera", "Side", "Head"], chip: "in pieces",
+      p: "Without haptic feedback, hand current climbs to PEAK mA as the fingers close, folding and snapping the chip in two before transport." },
+    break2: { h: "Feedback off: chip shatters on box", tags: ["Wrist camera", "Side", "Head"], chip: "in pieces",
       aria: "Wrist camera close-up of the robot fingertips closing on a potato chip, which bursts into pieces, in slow motion; side and head cameras beside it",
-      p: "Feedback off again. The hand current reaches PEAK mA as the fingers close, and the chip bursts into pieces that stay on the box." },
+      p: "Without haptic feedback, hand current reaches PEAK mA upon closure, shattering the chip in place on the box." },
   };
   const tabs = [...document.querySelectorAll(".chip-tabs .tab")];
   tabs.forEach((b) => { if (!C[b.dataset.chip]) b.hidden = true; });
@@ -2118,7 +2121,7 @@ function drawPolCurve() {
       s += `<text class="lab" x="${x(xc)}" y="${yl}" text-anchor="middle">${q.name}</text>`;
     });
     for (let v = -1; v <= 3; v++) s += `<text class="ax" x="${x(v)}" y="${y(0) + 18}" text-anchor="middle">${sgn(v)}</text>`;
-    s += `<text class="ax" x="${ox + pw / 2}" y="${y(0) + 36}" text-anchor="middle">seconds from the start of the pinch</text>`;
+    s += `<text class="ax" x="${ox + pw / 2}" y="${y(0) + 36}" text-anchor="middle">Time from finger closure (s)</text>`;
     s += `<line class="pcX" data-p="${gi}" y1="${y(max)}" y2="${y(0)}" stroke="var(--ink)" stroke-width="1" visibility="hidden"/>`;
     s += g.S.map((q, k) => `<circle class="pcD" data-p="${gi}" data-k="${k}" r="4.5" fill="${q.col}" stroke="var(--card)" stroke-width="2" visibility="hidden"/>`).join("");
     s += `<rect class="pcHit" data-p="${gi}" x="${ox}" y="${y(max)}" width="${pw}" height="${H0}" fill="transparent"/>`;
@@ -2293,8 +2296,8 @@ function player() {
     const rise = hold(C.glove) - base, grip = hold(C.hand);
     const ep = "#" + parseInt(C.ep.split("ep_").pop(), 10);
     $("#demoNote").textContent = C.group === "A"
-      ? `Feedback on, demonstration ${ep}. While the berry is held, the glove's current sits ${Math.round(rise)} mA above its level before the pinch, and the hand grips at about ${Math.round(grip)} mA.`
-      : `Feedback off, demonstration ${ep}. While the berry is held, the glove's current stays within ${Math.round(Math.abs(rise))} mA of its level before the pinch, and the hand grips at about ${Math.round(grip)} mA.`;
+      ? `Feedback on (demo ${ep}): glove current rises ${Math.round(rise)} mA above pre-pinch baseline during hold, while hand grip current stays near ${Math.round(grip)} mA.`
+      : `Feedback off (demo ${ep}): glove current stays within ${Math.round(Math.abs(rise))} mA of pre-pinch baseline, while hand grip current reaches approximately ${Math.round(grip)} mA.`;
   }
   function setPlaying(p) {
     playing = p; btn.setAttribute("aria-pressed", p); btn.textContent = p ? "Pause" : "Play";
